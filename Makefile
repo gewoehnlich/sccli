@@ -10,4 +10,5 @@ aider:
 		--openai-api-base http://127.0.0.1:9931/v1 \
 		--openai-api-key dummy \
 		--no-show-model-warnings \
-		--no-gitignore
+		--no-gitignore \
+		--no-auto-commits
