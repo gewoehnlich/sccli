@@ -1,7 +1,7 @@
 llama-server:
 	llama-server -hf ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF:IQ3_S \
 		--host 127.0.0.1 --port 9931 \
-		-ngl 99 -c 49152 -fa on \
+		-ngl 99 -c 65536 -fa on \
 		--cache-type-k q8_0 --cache-type-v q8_0 \
 		--jinja --alias qwen3.8-27b
 

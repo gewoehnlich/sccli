@@ -36,7 +36,6 @@ class DiContainer(containers.DeclarativeContainer):
         alembic_config=providers.Singleton(
             AlembicConfig,
             file_=config.provided.database.alembic.ini,
-            toml_file=config.provided.database.alembic.toml,
         ),
     )
 
