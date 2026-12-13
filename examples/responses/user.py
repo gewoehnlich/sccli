@@ -15,7 +15,13 @@ SOUNDCLOUD_API_USER_RESPONSE: PythonFormattedJson = {
     "first_name": "",
     "last_name": "",
     "full_name": "",
-    "description": "#1c onwrd graduate\nshoutoutttt 130worlddddd\nshoutoutttt witch gang",
+    "city": "",
+    "description": (
+        "#1c onwrd graduate\n"
+        "shoutoutttt 130worlddddd\n"
+        "shoutoutttt witch gang"
+    ),
+    "country": None,
     "track_count": 351,
     "public_favorites_count": 0,
     "reposts_count": 0,
@@ -34,9 +40,9 @@ SOUNDCLOUD_API_USER_RESPONSE: PythonFormattedJson = {
         {
             "product": {
                 "id": "creator-pro-unlimited",
-                "name": "Pro Unlimited"
-            }
-        }
+                "name": "Pro Unlimited",
+            },
+        },
     ],
     "station_urn": None,
 }

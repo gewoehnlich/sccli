@@ -13,42 +13,41 @@ class User(Model):
     __tablename__: str = "users"
 
     IGNORED_SOUNDCLOUD_API_FIELDS: set[str] = {
-        "myspace_name",
-        "discogs_name",
-        "comments_count",
-        "online",
-        "likes_count",
-        "subscriptions",
+        "kind",
+        "created_at",
+        "last_modified",
         "first_name",
         "last_name",
         "full_name",
         "city",
         "country",
+        "public_favorites_count",
+        "reposts_count",
+        "plan",
+        "myspace_name",
+        "discogs_name",
         "website_title",
         "website",
+        "comments_count",
+        "online",
+        "likes_count",
+        "subscriptions",
+        "station_urn",
     }
 
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
-    avatar_url: Mapped[str | None] = mapped_column(String, nullable=True)
+    avatar_url: Mapped[str | None] = mapped_column(String, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    followers_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    followings_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    kind: Mapped[str | None] = mapped_column(String, nullable=True)
-    created_at: Mapped[str] = mapped_column(String)
-    last_modified: Mapped[str | None] = mapped_column(String, nullable=True)
-    permalink: Mapped[str] = mapped_column(String)
-    permalink_url: Mapped[str] = mapped_column(String)
-    plan: Mapped[str | None] = mapped_column(String, nullable=True)
-    playlist_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    public_favorites_count: Mapped[int | None] = mapped_column(
-        Integer, nullable=True
-    )
-    reposts_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    followers_count: Mapped[int | None] = mapped_column(Integer, nullable=False)
+    followings_count: Mapped[int | None] = mapped_column(Integer, nullable=False)
+    permalink: Mapped[str] = mapped_column(String, nullable=False)
+    permalink_url: Mapped[str] = mapped_column(String, nullable=False)
+    playlist_count: Mapped[int | None] = mapped_column(Integer, nullable=False)
     track_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    uri: Mapped[str | None] = mapped_column(String, nullable=True)
-    urn: Mapped[str] = mapped_column(String)
-    username: Mapped[str] = mapped_column(String)
-    station_urn: Mapped[str | None] = mapped_column(String, nullable=True)
+    uri: Mapped[str | None] = mapped_column(String, nullable=False)
+    urn: Mapped[str] = mapped_column(String, nullable=False)
+    username: Mapped[str] = mapped_column(String, nullable=False)
+
     tracks: Mapped[list[Track]] = relationship(
         back_populates="user",
         lazy="selectin",
@@ -65,18 +64,11 @@ class User(Model):
             description=data.get("description"),
             followers_count=data.get("followers_count"),
             followings_count=data.get("followings_count"),
-            kind=data.get("kind"),
-            created_at=data.get("created_at"),
-            last_modified=data.get("last_modified"),
             permalink=data.get("permalink"),
             permalink_url=data.get("permalink_url"),
-            plan=data.get("plan"),
             playlist_count=data.get("playlist_count"),
-            public_favorites_count=data.get("public_favorites_count"),
-            reposts_count=data.get("reposts_count"),
             track_count=data.get("track_count"),
             uri=data.get("uri"),
             urn=data.get("urn"),
             username=data.get("username"),
-            station_urn=data.get("station_urn"),
         )
