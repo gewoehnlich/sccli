@@ -12,39 +12,16 @@ if TYPE_CHECKING:
 class User(Model):
     __tablename__: str = "users"
 
-    IGNORED_SOUNDCLOUD_API_FIELDS: set[str] = {
-        "kind",
-        "created_at",
-        "last_modified",
-        "first_name",
-        "last_name",
-        "full_name",
-        "city",
-        "country",
-        "public_favorites_count",
-        "reposts_count",
-        "plan",
-        "myspace_name",
-        "discogs_name",
-        "website_title",
-        "website",
-        "comments_count",
-        "online",
-        "likes_count",
-        "subscriptions",
-        "station_urn",
-    }
-
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
-    avatar_url: Mapped[str | None] = mapped_column(String, nullable=False)
+    avatar_url: Mapped[str] = mapped_column(String, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    followers_count: Mapped[int | None] = mapped_column(Integer, nullable=False)
-    followings_count: Mapped[int | None] = mapped_column(Integer, nullable=False)
+    followers_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    followings_count: Mapped[int] = mapped_column(Integer, nullable=False)
     permalink: Mapped[str] = mapped_column(String, nullable=False)
     permalink_url: Mapped[str] = mapped_column(String, nullable=False)
-    playlist_count: Mapped[int | None] = mapped_column(Integer, nullable=False)
+    playlist_count: Mapped[int] = mapped_column(Integer, nullable=False)
     track_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    uri: Mapped[str | None] = mapped_column(String, nullable=False)
+    uri: Mapped[str] = mapped_column(String, nullable=False)
     urn: Mapped[str] = mapped_column(String, nullable=False)
     username: Mapped[str] = mapped_column(String, nullable=False)
 
