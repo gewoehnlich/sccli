@@ -36,6 +36,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest]
 pythonpath = ["."]
+asyncio_mode = "auto"
 
 [tool.ruff]
 target-version = "py314"
@@ -79,3 +80,9 @@ ignored-modules = ["dependency_injector"]
 
 [tool.pylint.messages_control]
 disable = ["c-extension-no-member"]
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "pytest-asyncio (>=1.5.0,<2.0.0)"
+]
