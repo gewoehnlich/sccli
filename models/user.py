@@ -30,7 +30,9 @@ class User(Model):
     permalink_url: Mapped[str] = mapped_column(String)
     plan: Mapped[str | None] = mapped_column(String, nullable=True)
     playlist_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    public_favorites_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    public_favorites_count: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
     reposts_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     track_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     uri: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -46,14 +48,10 @@ class User(Model):
     def __repr__(self) -> str:
         return f"<UsersTable(id={self.id}, username='{self.username}')>"
 
-    @property
-    def urn(self) -> str:
-        return f"soundcloud:users:{self.id}"
-
     @staticmethod
-    def from_api(data: dict[str, Any]) -> "User":
+    def from_api(data: dict[str, Any]) -> User:
         return User(
-            id=data["id"],
+            id=data.get("id"),
             avatar_url=data.get("avatar_url"),
             city=data.get("city"),
             country=data.get("country"),
@@ -64,18 +62,18 @@ class User(Model):
             followings_count=data.get("followings_count"),
             full_name=data.get("full_name"),
             kind=data.get("kind"),
-            created_at=data["created_at"],
+            created_at=data.get("created_at"),
             last_modified=data.get("last_modified"),
             last_name=data.get("last_name"),
-            permalink=data["permalink"],
-            permalink_url=data["permalink_url"],
+            permalink=data.get("permalink"),
+            permalink_url=data.get("permalink_url"),
             plan=data.get("plan"),
             playlist_count=data.get("playlist_count"),
             public_favorites_count=data.get("public_favorites_count"),
             reposts_count=data.get("reposts_count"),
             track_count=data.get("track_count"),
             uri=data.get("uri"),
-            username=data["username"],
+            username=data.get("username"),
             website=data.get("website"),
             website_title=data.get("website_title"),
             station_urn=data.get("station_urn"),

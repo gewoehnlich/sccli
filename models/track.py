@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, ForeignKey, Integer, String, Text, Float, Boolean
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.ext.mutable import MutableList
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,7 +25,9 @@ class Track(Model):
     downloadable: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     duration: Mapped[int] = mapped_column(Integer)
     embeddable_by: Mapped[str | None] = mapped_column(String, nullable=True)
-    favoritings_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    favoritings_count: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
     genre: Mapped[str | None] = mapped_column(String, nullable=True)
     isrc: Mapped[str | None] = mapped_column(String, nullable=True)
     key_signature: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -53,7 +55,9 @@ class Track(Model):
         lazy="joined",
     )
     user_favorite: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
-    user_playback_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    user_playback_count: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
     waveform_url: Mapped[str | None] = mapped_column(String, nullable=True)
     available_country_codes: Mapped[list[str] | None] = mapped_column(
         MutableList.as_mutable(JSON),
