@@ -1,6 +1,5 @@
 from core.types import PythonFormattedJson
 
-
 SOUNDCLOUD_API_USER_RESPONSE: PythonFormattedJson = {
     "avatar_url": "https://i1.sndcdn.com/avatars-4JoZsdDD7973zmBb-VONbKw-large.jpg",
     "id": 598848267,
@@ -17,9 +16,7 @@ SOUNDCLOUD_API_USER_RESPONSE: PythonFormattedJson = {
     "full_name": "",
     "city": "",
     "description": (
-        "#1c onwrd graduate\n"
-        "shoutoutttt 130worlddddd\n"
-        "shoutoutttt witch gang"
+        "#1c onwrd graduate\nshoutoutttt 130worlddddd\nshoutoutttt witch gang"
     ),
     "country": None,
     "track_count": 351,

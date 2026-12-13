@@ -21,7 +21,9 @@ class Track(Model):
     created_at: Mapped[str] = mapped_column(String, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     duration: Mapped[int] = mapped_column(Integer, nullable=False)
-    favoritings_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    favoritings_count: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
     genre: Mapped[str | None] = mapped_column(String, nullable=True)
     key_signature: Mapped[str | None] = mapped_column(String, nullable=True)
     metadata_artist: Mapped[str | None] = mapped_column(String, nullable=True)

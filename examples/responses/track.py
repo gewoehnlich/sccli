@@ -1,7 +1,6 @@
 from core.types import PythonFormattedJson
 from examples.responses.user import SOUNDCLOUD_API_USER_RESPONSE
 
-
 SOUNDCLOUD_API_TRACK_RESPONSE: PythonFormattedJson = {
     "kind": "track",
     "id": 2454695430,

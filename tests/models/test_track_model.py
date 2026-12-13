@@ -30,6 +30,7 @@ ADDED_CUSTOM_FIELDS: set[str] = {
     "streams",
 }
 
+
 @pytest.fixture
 def soundcloud_api_track_response() -> PythonFormattedJson:
     return {
@@ -38,10 +39,12 @@ def soundcloud_api_track_response() -> PythonFormattedJson:
         if key not in IGNORED_SOUNDCLOUD_API_FIELDS
     }
 
+
 def test_no_field_is_both_stored_and_ignored() -> None:
     overlap = set(Track.columns()) & IGNORED_SOUNDCLOUD_API_FIELDS
 
     assert not overlap, f"Fields both stored and ignored: {sorted(overlap)}"
+
 
 def test_all_api_fields_are_handled() -> None:
     api_fields = set(SOUNDCLOUD_API_TRACK_RESPONSE)
@@ -50,8 +53,13 @@ def test_all_api_fields_are_handled() -> None:
     unhandled = api_fields - handled_fields
     unknown = handled_fields - api_fields - ADDED_CUSTOM_FIELDS
 
-    assert not unhandled, f"API fields neither stored nor ignored: {sorted(unhandled)}"
-    assert not unknown, f"Handled fields missing from the API response: {sorted(unknown)}"
+    assert not unhandled, (
+        f"API fields neither stored nor ignored: {sorted(unhandled)}"
+    )
+    assert not unknown, (
+        f"Handled fields missing from the API response: {sorted(unknown)}"
+    )
+
 
 def test_all_expected_fields_from_api_are_stored(
     soundcloud_api_track_response: PythonFormattedJson,
@@ -67,11 +75,14 @@ def test_all_expected_fields_from_api_are_stored(
     for key, value in soundcloud_api_track_response.items():
         assert getattr(track, key) == value, f"{key} was not stored correctly"
 
+
 def test_all_model_fields_are_present_in_api_response(
     soundcloud_api_track_response: PythonFormattedJson,
 ) -> None:
     missing_in_api = (
-        set(Track.columns()) - set(soundcloud_api_track_response) - ADDED_CUSTOM_FIELDS
+        set(Track.columns())
+        - set(soundcloud_api_track_response)
+        - ADDED_CUSTOM_FIELDS
     )
 
     assert not missing_in_api, (

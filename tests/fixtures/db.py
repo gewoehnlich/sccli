@@ -49,6 +49,7 @@ def downgrade() -> None:
 """
 )
 
+
 def make_alembic_config(root: Path, revision_source: str) -> AlembicConfig:
     migrations = root / "migrations"
     versions = migrations / "versions"
@@ -62,6 +63,7 @@ def make_alembic_config(root: Path, revision_source: str) -> AlembicConfig:
 
     return config
 
+
 @pytest.fixture
 def alembic_config(tmp_path: Path) -> AlembicConfig:
     return make_alembic_config(tmp_path / "alembic", CREATE_WIDGETS_REVISION)
@@ -72,6 +74,7 @@ def db_path(tmp_path: Path) -> Path:
     di_container: DiContainer = DiContainer()
     tests_database_name: str = di_container.config.provided.tests.database.name
     return tmp_path / tests_database_name
+
 
 @pytest.fixture
 async def database(
