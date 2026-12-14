@@ -28,8 +28,8 @@ class RemoveLikedTrackAction(Action):
 
         await self._http_client.send(
             request=Request(
-                method=Request.METHOD.DELETE,
-                url=Request.URL.API + f"/likes/tracks/{track.urn}",
+                method=Request.METHODS.DELETE,
+                url=Request.URLS.API + f"/likes/tracks/{track.urn}",
                 access_token=await self._auth.get_access_token(),
             ),
         )

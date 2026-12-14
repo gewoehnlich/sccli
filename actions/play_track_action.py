@@ -61,11 +61,11 @@ class PlayTrackAction(Action):
         track: Track,
     ) -> dict[str, Any]:
         request: Request = Request(
-            method=Request.METHOD.GET,
-            url=Request.URL.API + f"/tracks/{track.urn}/streams",
+            method=Request.METHODS.GET,
+            url=Request.URLS.API + f"/tracks/{track.urn}/streams",
             access_token=await self._auth.get_access_token(),
         )
 
-        response: dict[str, Any] = await self._http_client.send(request)
+        response: dict[str, Any] = (await self._http_client.send(request)).json()
 
         return response

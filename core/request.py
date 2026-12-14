@@ -3,25 +3,21 @@ from typing import Any
 from yarl import URL
 
 from domain.enums.http_method_enum import HttpMethodEnum
-from exceptions.soundcloud_errors import (
-    BuildUrlError,
-    UnsupportedApiEndpointException,
-)
+from exceptions.soundcloud_errors import BuildUrlError
 
 
 class Request:
-    class METHOD:
+    class METHODS:
         GET: HttpMethodEnum = HttpMethodEnum.GET
         POST: HttpMethodEnum = HttpMethodEnum.POST
         PUT: HttpMethodEnum = HttpMethodEnum.PUT
         DELETE: HttpMethodEnum = HttpMethodEnum.DELETE
 
-    class URL:
+    class URLS:
         AUTHORIZATION = "https://secure.soundcloud.com/authorize"
         TOKEN = "https://secure.soundcloud.com/oauth/token"
         REFRESH_TOKEN = "https://secure.soundcloud.com/oauth/token"
         API = "https://api.soundcloud.com"
-        SNDCDN = "https://i1.sndcdn.com"
 
     def __init__(
         self,
@@ -31,20 +27,6 @@ class Request:
         data: dict[str, Any] | None = None,
         access_token: str | None = None,
     ) -> None:
-        if not any(
-            url.startswith(api_endpoint)
-            for api_endpoint in (
-                self.URL.AUTHORIZATION,
-                self.URL.TOKEN,
-                self.URL.REFRESH_TOKEN,
-                self.URL.API,
-                self.URL.SNDCDN,
-            )
-        ):
-            raise UnsupportedApiEndpointException(
-                f"Unsupported API endpoint: {url}"
-            )
-
         self.method: HttpMethodEnum = method
         self.url: str = url
 
@@ -54,7 +36,7 @@ class Request:
             if value is not None
         }
 
-        if method in (self.METHOD.GET, self.METHOD.DELETE):
+        if method in (self.METHODS.GET, self.METHODS.DELETE):
             self.params: dict[str, str] = values
             self.data: dict[str, str] = {}
         else:
@@ -69,7 +51,7 @@ class Request:
             self.headers["Authorization"] = f"OAuth {access_token}"
 
     def build_url(self) -> str:
-        if self.method in (self.METHOD.GET, self.METHOD.DELETE):
+        if self.method in (self.METHODS.GET, self.METHODS.DELETE):
             try:
                 return str(URL(self.url).update_query(self.params))
             except (TypeError, ValueError) as e:

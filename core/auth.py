@@ -9,6 +9,7 @@ from typing import Any
 from core.http_client import HttpClient
 from core.request import Request
 from core.server import Server
+from core.types import PythonFormattedJson
 from exceptions.auth.authorization_denied_error import AuthorizationDeniedError
 from exceptions.auth.state_mismatch_error import StateMismatchError
 from exceptions.soundcloud_errors import InvalidGrantError
@@ -62,8 +63,8 @@ class Auth:
         state = self._generate_state()
 
         auth_url: str = Request(
-            method=Request.METHOD.GET,
-            url=Request.URL.AUTHORIZATION,
+            method=Request.METHODS.GET,
+            url=Request.URLS.AUTHORIZATION,
             data={
                 "client_id": self._client_id,
                 "redirect_uri": self._redirect_uri,
@@ -97,8 +98,8 @@ class Auth:
         auth_code: str = result.code
 
         request: Request = Request(
-            method=Request.METHOD.POST,
-            url=Request.URL.TOKEN,
+            method=Request.METHODS.POST,
+            url=Request.URLS.TOKEN,
             data={
                 "grant_type": "authorization_code",
                 "client_id": self._client_id,
@@ -109,7 +110,7 @@ class Auth:
             },
         )
 
-        response: dict[str, Any] = await self._http_client.send(request)
+        response: dict[str, Any] = (await self._http_client.send(request)).json()
 
         account: Account = await self._account_repository.store(
             model=Account(
@@ -125,8 +126,8 @@ class Auth:
 
     async def _refresh_token(self, account: Account) -> Account:
         request: Request = Request(
-            method=Request.METHOD.POST,
-            url=Request.URL.REFRESH_TOKEN,
+            method=Request.METHODS.POST,
+            url=Request.URLS.REFRESH_TOKEN,
             data={
                 "grant_type": "refresh_token",
                 "client_id": account.client_id,
@@ -135,7 +136,7 @@ class Auth:
             },
         )
 
-        response: dict[str, Any] = await self._http_client.send(request)
+        response: dict[str, Any] = (await self._http_client.send(request)).json()
 
         updated_account: Account = await self._account_repository.store(
             model=Account(

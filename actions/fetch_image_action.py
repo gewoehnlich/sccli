@@ -26,7 +26,7 @@ class FetchImageAction(Action):
             return cached.data
 
         request: Request = Request(
-            method=Request.METHOD.GET,
+            method=Request.METHODS.GET,
             url=url,
             access_token=await self.auth.get_access_token(),
             headers={
@@ -34,9 +34,7 @@ class FetchImageAction(Action):
             },
         )
 
-        data = await self.http_client.fetch_image(
-            request=request,
-        )
+        data: bytes = (await self.http_client.send(request=request)).body
 
         await self.image_repository.store(
             model=Image(

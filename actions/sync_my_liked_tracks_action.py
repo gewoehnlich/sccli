@@ -59,7 +59,7 @@ class SyncMyLikedTracksAction(Action):
             output(f"Synced {len(fetched_tracks)} liked tracks!")
 
     async def _fetch(self) -> AsyncGenerator[dict[str, Any]]:
-        url: str | None = Request.URL.API + "/me/likes/tracks"
+        url: str | None = Request.URLS.API + "/me/likes/tracks"
         data: dict[str, Any] | None = {
             "limit": 200,
             "access": "playable",
@@ -67,14 +67,14 @@ class SyncMyLikedTracksAction(Action):
         }
 
         while url:
-            response: dict[str, Any] = await self.http_client.send(
+            response: dict[str, Any] = (await self.http_client.send(
                 request=Request(
-                    method=Request.METHOD.GET,
+                    method=Request.METHODS.GET,
                     url=url,
                     data=data,
                     access_token=await self.auth.get_access_token(),
                 ),
-            )
+            )).json()
 
             for item in response.get("collection", []):
                 yield item
