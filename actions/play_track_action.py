@@ -66,6 +66,8 @@ class PlayTrackAction(Action):
             access_token=await self._auth.get_access_token(),
         )
 
-        response: dict[str, Any] = (await self._http_client.send(request)).json()
+        response: dict[str, Any] = (
+            await self._http_client.send(request)
+        ).json()
 
         return response

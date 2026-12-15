@@ -14,10 +14,10 @@ class Request:
         DELETE: HttpMethodEnum = HttpMethodEnum.DELETE
 
     class URLS:
-        AUTHORIZATION = "https://secure.soundcloud.com/authorize"
-        TOKEN = "https://secure.soundcloud.com/oauth/token"
-        REFRESH_TOKEN = "https://secure.soundcloud.com/oauth/token"
-        API = "https://api.soundcloud.com"
+        AUTHORIZATION: str = "https://secure.soundcloud.com/authorize"
+        TOKEN: str = "https://secure.soundcloud.com/oauth/token"
+        REFRESH_TOKEN: str = "https://secure.soundcloud.com/oauth/token"
+        API: str = "https://api.soundcloud.com"
 
     def __init__(
         self,
@@ -30,22 +30,25 @@ class Request:
         self.method: HttpMethodEnum = method
         self.url: str = url
 
-        values = {
+        self.params: dict[str, str] = {}
+        self.data: dict[str, str] = {}
+
+        values: dict[str, str] = {
             key: str(value).lower() if isinstance(value, bool) else str(value)
             for key, value in (data or {}).items()
             if value is not None
         }
 
         if method in (self.METHODS.GET, self.METHODS.DELETE):
-            self.params: dict[str, str] = values
-            self.data: dict[str, str] = {}
+            self.params = values
         else:
-            self.params = {}
             self.data = values
 
         self.headers: dict[str, str] = dict(headers or {})
         self.headers.setdefault("Accept", "application/json; charset=utf-8")
-        self.headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
+        self.headers.setdefault(
+            "Content-Type", "application/x-www-form-urlencoded"
+        )
 
         if access_token:
             self.headers["Authorization"] = f"OAuth {access_token}"

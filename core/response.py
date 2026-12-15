@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, cast
 
-from exceptions.soundcloud_errors import *
+from exceptions.soundcloud_errors import InvalidResponseError
 
 
 @dataclass(frozen=True, slots=True)

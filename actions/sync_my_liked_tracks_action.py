@@ -67,14 +67,16 @@ class SyncMyLikedTracksAction(Action):
         }
 
         while url:
-            response: dict[str, Any] = (await self.http_client.send(
-                request=Request(
-                    method=Request.METHODS.GET,
-                    url=url,
-                    data=data,
-                    access_token=await self.auth.get_access_token(),
-                ),
-            )).json()
+            response: dict[str, Any] = (
+                await self.http_client.send(
+                    request=Request(
+                        method=Request.METHODS.GET,
+                        url=url,
+                        data=data,
+                        access_token=await self.auth.get_access_token(),
+                    ),
+                )
+            ).json()
 
             for item in response.get("collection", []):
                 yield item

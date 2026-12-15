@@ -76,6 +76,7 @@ class HttpClient:
             422: UnprocessableEntityError,
             504: GatewayTimeoutError,
         }
+
         error_class = status_errors.get(status) or (
             ServerError if status >= 500 else ApiError
         )

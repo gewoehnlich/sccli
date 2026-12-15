@@ -9,7 +9,6 @@ from typing import Any
 from core.http_client import HttpClient
 from core.request import Request
 from core.server import Server
-from core.types import PythonFormattedJson
 from exceptions.auth.authorization_denied_error import AuthorizationDeniedError
 from exceptions.auth.state_mismatch_error import StateMismatchError
 from exceptions.soundcloud_errors import InvalidGrantError
@@ -110,7 +109,9 @@ class Auth:
             },
         )
 
-        response: dict[str, Any] = (await self._http_client.send(request)).json()
+        response: dict[str, Any] = (
+            await self._http_client.send(request)
+        ).json()
 
         account: Account = await self._account_repository.store(
             model=Account(
@@ -136,7 +137,9 @@ class Auth:
             },
         )
 
-        response: dict[str, Any] = (await self._http_client.send(request)).json()
+        response: dict[str, Any] = (
+            await self._http_client.send(request)
+        ).json()
 
         updated_account: Account = await self._account_repository.store(
             model=Account(
