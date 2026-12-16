@@ -4,18 +4,6 @@ from core.response import Response
 from exceptions.soundcloud_errors import InvalidResponseError
 
 
-def make_response(
-    status: int = 200,
-    body: bytes = b"{}",
-    headers: dict[str, str] | None = None,
-) -> Response:
-    return Response(
-        status=status,
-        headers=headers if headers is not None else {},
-        body=body,
-    )
-
-
 def test_json_returns_empty_dict_when_status_is_204() -> None:
     response: Response = Response(
         status=204,  # 204 HTTP status
