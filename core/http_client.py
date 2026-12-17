@@ -42,9 +42,9 @@ class HttpClient:
         except InvalidResponseError:
             body = {}
 
-        message = str(body.get("error"))
+        message: str = str(body.get("error"))
 
-        status = raw.status
+        status: int = raw.status
 
         oauth_errors: dict[str, type[ApiError]] = {
             "invalid_grant": InvalidGrantError,
