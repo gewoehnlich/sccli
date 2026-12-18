@@ -74,15 +74,15 @@ class Auth:
             },
         ).build_url()
 
-        self._server.start()
+        await self._server.start()
 
         try:
             if not webbrowser.open(auth_url):
                 print(f"Open this URL in your browser:\n{auth_url}")
 
-            result = self._server.wait_for_callback(timeout=300)
+            result = await self._server.wait_for_callback(timeout=300)
         finally:
-            self._server.stop()
+            await self._server.stop()
 
         if result.error is not None:
             raise AuthorizationDeniedError(result.error)

@@ -1,15 +1,12 @@
-import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from typing import cast
+import asyncio
+from http import HTTPStatus
 from urllib.parse import parse_qs, urlsplit
 
 from core.server import Server
-from exceptions.servers.callback_timeout_error import CallbackTimeoutError
-from exceptions.servers.port_unavailable_error import PortUnavailableError
-from exceptions.servers.server_is_already_running_error import (
+from exceptions.server_errors import (
+    CallbackTimeoutError,
+    PortUnavailableError,
     ServerIsAlreadyRunningError,
-)
-from exceptions.servers.server_is_not_started_error import (
     ServerIsNotStartedError,
 )
 from values.callback_result import CallbackResult
@@ -19,88 +16,85 @@ class HttpServer(Server):
     def __init__(self, host: str, port: int, path: str) -> None:
         super().__init__(host=host, port=port, path=path)
 
-        self._server: _CallbackServer | None = None
+        self._server: asyncio.Server | None = None
+        self._result: asyncio.Future[CallbackResult] | None = None
 
-    def start(self) -> None:
+    async def start(self) -> None:
         if self._server is not None:
             raise ServerIsAlreadyRunningError()
 
+        self._result = asyncio.get_running_loop().create_future()
+
         try:
-            server = _CallbackServer((self.host, self.port), _CallbackHandler)
+            self._server = await asyncio.start_server(
+                self._handle_callback, self.host, self.port
+            )
         except OSError as e:
             raise PortUnavailableError(port=self.port) from e
 
-        server.callback_path = self.path
-        self._server = server
-
-    def wait_for_callback(self, timeout: float) -> CallbackResult:
-        if self._server is None:
+    async def wait_for_callback(self, timeout: float) -> CallbackResult:
+        if self._result is None:
             raise ServerIsNotStartedError()
 
-        deadline = time.monotonic() + timeout
+        try:
+            return await asyncio.wait_for(self._result, timeout)
+        except TimeoutError as e:
+            raise CallbackTimeoutError from e
 
-        while self._server.result is None:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise CallbackTimeoutError
-
-            self._server.timeout = remaining
-            self._server.handle_request()  # stray requests don't end the loop
-
-        return self._server.result
-
-    def stop(self) -> None:
+    async def stop(self) -> None:
         if self._server is not None:
-            self._server.server_close()
-            self._server = None
+            self._server.close()
+            await self._server.wait_closed()
 
+        self._server = None
+        self._result = None
 
-class _CallbackServer(HTTPServer):
-    result: CallbackResult | None = None
-    callback_path: str
-
-
-class _CallbackHandler(BaseHTTPRequestHandler):
-    timeout = 5
-
-    def do_GET(
+    async def _handle_callback(
         self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
     ) -> None:
-        server = cast("_CallbackServer", self.server)
-        request = urlsplit(self.path)
+        try:
+            async with asyncio.timeout(5):
+                request_line = (await reader.readline()).decode("latin-1")
+                while (await reader.readline()).strip():
+                    pass
 
-        if request.path != server.callback_path:
-            self._respond(404, "Not found")
-            return
+            method, _, rest = request_line.partition(" ")
+            url = urlsplit(rest.split(" ")[0])
 
-        params = parse_qs(request.query)
-        server.result = CallbackResult(
-            code=self._single(params, "code"),
-            state=self._single(params, "state"),
-            error=self._single(params, "error"),
-        )
-        self._respond(200, "Authentication finished. You can close this tab.")
+            status, message = HTTPStatus.NOT_FOUND, "Not found"
 
-    @staticmethod
-    def _single(
-        params: dict[str, list[str]],
-        key: str,
-    ) -> str | None:
-        values = params.get(key)
-        return values[0] if values is not None and len(values) == 1 else None
+            if method == "GET" and url.path == self.path:
+                params = {k: v[0] for k, v in parse_qs(url.query).items()}
 
-    def _respond(
-        self,
-        status: int,
-        message: str,
-    ) -> None:
-        body = f"<!doctype html><meta charset='utf-8'><p>{message}</p>".encode()
+                if self._result is not None and not self._result.done():
+                    self._result.set_result(
+                        CallbackResult(
+                            code=params.get("code"),
+                            state=params.get("state"),
+                            error=params.get("error"),
+                        )
+                    )
 
-        self.send_response(status)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.write(body)
+                status, message = (
+                    HTTPStatus.OK,
+                    "Authentication finished. You can close this tab.",
+                )
+
+            body = f"<!doctype html><meta charset='utf-8'><p>{message}</p>".encode()
+            head = (
+                f"HTTP/1.1 {status.value} {status.phrase}\r\n"
+                "Content-Type: text/html; charset=utf-8\r\n"
+                f"Content-Length: {len(body)}\r\n"
+                "Cache-Control: no-store\r\n"
+                "Referrer-Policy: no-referrer\r\n"
+                "Connection: close\r\n\r\n"
+            )
+
+            writer.write(head.encode() + body)
+            await writer.drain()
+        except TimeoutError, ConnectionError, ValueError:
+            pass
+        finally:
+            writer.close()
