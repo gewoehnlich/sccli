@@ -8,6 +8,16 @@ from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
 
 
 class TrackProgressBar(ProgressBar):
+    DEFAULT_CSS = """
+        TrackProgressBar {
+            width: 1fr;
+        }
+
+        TrackProgressBar Bar {
+            width: 1fr;
+        }
+    """
+
     current_track_playtime: Reactive[int] = reactive(0)
     current_track_duration: Reactive[int] = reactive(0)
 
@@ -19,13 +29,6 @@ class TrackProgressBar(ProgressBar):
             id="progress_bar",
             **kwargs,
         )
-
-    def on_mount(self) -> None:
-        self.styles.width = "1fr"
-        self.show_eta = False
-        self.show_percentage = False
-        self.show_bar = True
-        self.query_one("Bar").styles.width = "1fr"
 
     def watch_current_track_playtime(self) -> None:
         self.progress = self.current_track_playtime

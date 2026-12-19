@@ -9,6 +9,14 @@ from ui.components.buttons.previous_track_button import PreviousTrackButton
 
 
 class MusicPlayerButtonsComponent(Widget):
+    DEFAULT_CSS = """
+        MusicPlayerButtonsComponent {
+            layout: horizontal;
+            width: auto;
+            height: auto;
+        }
+    """
+
     is_playing: Reactive[bool] = reactive(False)
 
     def compose(self) -> ComposeResult:
@@ -16,11 +24,6 @@ class MusicPlayerButtonsComponent(Widget):
         yield PlayButton()
         yield PauseButton()
         yield NextTrackButton()
-
-    def on_mount(self) -> None:
-        self.styles.layout = "horizontal"
-        self.styles.width = "auto"
-        self.styles.height = "auto"
 
     def watch_is_playing(self) -> None:
         if self.is_playing:

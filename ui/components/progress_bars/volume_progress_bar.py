@@ -12,10 +12,7 @@ class VolumeProgressBar(ProgressBar):
 
     MAX_VOLUME: int = 100
 
-    def __init__(
-        self,
-        **kwargs: Any,
-    ) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(
             total=self.MAX_VOLUME,
             show_eta=False,

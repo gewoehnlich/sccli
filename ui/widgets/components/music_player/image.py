@@ -13,6 +13,12 @@ from core.di_container import DiContainer
 
 
 class Image(Widget):
+    DEFAULT_CSS = """
+        Image {
+            width: 100%;
+            height: 100%;
+        }
+    """
     DEFAULT_IMAGE: str = "dist/image.jpg"
 
     image: Reactive[ImageFile | None] = reactive(None)
@@ -32,11 +38,6 @@ class Image(Widget):
         pil_image: ImageFile = PILImage.open(self.DEFAULT_IMAGE)
 
         yield BaseImage(pil_image)
-
-    def on_mount(self) -> None:
-        image = self.query_one(BaseImage)
-        image.styles.width = "100%"
-        image.styles.height = "100%"
 
     def watch_image(self, image: ImageFile | None) -> None:
         if image is not None:

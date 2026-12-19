@@ -5,10 +5,7 @@ from ui.events.next_track_button_pressed import NextTrackButtonPressed
 
 
 class NextTrackButton(MusicPlayerButton):
-    def __init__(
-        self,
-        **kwargs: Any,
-    ) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
 
         self.label = ">|"

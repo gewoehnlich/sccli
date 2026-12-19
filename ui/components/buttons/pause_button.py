@@ -5,10 +5,7 @@ from ui.events.pause_button_pressed import PauseButtonPressed
 
 
 class PauseButton(MusicPlayerButton):
-    def __init__(
-        self,
-        **kwargs: Any,
-    ) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
 
         self.label = "||"

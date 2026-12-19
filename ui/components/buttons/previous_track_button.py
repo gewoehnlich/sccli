@@ -5,10 +5,7 @@ from ui.events.previous_track_button_pressed import PreviousTrackButtonPressed
 
 
 class PreviousTrackButton(MusicPlayerButton):
-    def __init__(
-        self,
-        **kwargs: Any,
-    ) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
 
         self.label = "|<"

@@ -13,6 +13,19 @@ from models.track import Track
 
 
 class Shell(Vertical):
+    DEFAULT_CSS = """
+        #shell-container RichLog {
+            width: 100%;
+            height: 1fr;
+            padding: 1 2;
+            margin: 1;
+        }
+
+        #shell-container Input {
+            width: 100%;
+            height: 3;
+        }
+    """
     current_track: Reactive[Track | None] = reactive(None)
 
     @inject
@@ -41,17 +54,6 @@ class Shell(Vertical):
             )
 
     async def on_mount(self) -> None:
-        rich_log = self.query_one(RichLog)
-        rich_log.styles.width = "100%"
-        rich_log.styles.height = "1fr"
-        rich_log.styles.padding = (1, 2)
-        rich_log.styles.margin = 1
-
-        input_widget = self.query_one(Input)
-        input_widget.styles.width = "100%"
-        input_widget.styles.height = 3
-        input_widget.focus()
-
         await self.actions.welcome().run(
             output=self.write,
         )

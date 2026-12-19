@@ -13,6 +13,16 @@ from ui.events.volume_changed import VolumeChanged
 
 
 class VolumeSlider(Widget):
+    DEFAULT_CSS = """
+        VolumeSlider {
+            layout: horizontal;
+
+            & > VolumeStatic {
+                padding: 0 0 0 1;
+                width: 4;
+            }
+        }
+    """
     volume: Reactive[int | None] = reactive(None)
 
     @inject
@@ -38,14 +48,6 @@ class VolumeSlider(Widget):
         )
 
     async def on_mount(self) -> None:
-        self.styles.layout = "horizontal"
-
-        self.query_one(VolumeProgressBar)
-
-        volume_static = self.query_one(VolumeStatic)
-        volume_static.styles.padding = (0, 0, 0, 1)
-        volume_static.styles.width = 4
-
         volume_setting = await self.setting_repository.get_one(
             primary_key="volume",
         )

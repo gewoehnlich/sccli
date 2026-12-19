@@ -3,11 +3,14 @@ from textual.widgets import Static
 
 
 class TrackTitle(Static):
-    title: Reactive[str] = reactive("")
+    DEFAULT_CSS = """
+        TrackTitle {
+            width: 100%;
+            height: auto;
+        }
+    """
 
-    def on_mount(self) -> None:
-        self.styles.width = "100%"
-        self.styles.height = "auto"
+    title: Reactive[str] = reactive("")
 
     def watch_title(self) -> None:
         self.update(self.title)

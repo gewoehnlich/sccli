@@ -1,4 +1,5 @@
 from dependency_injector.wiring import Provide, inject
+from textual import layout
 from textual.app import App as BaseApp, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.reactive import Reactive, reactive
@@ -10,7 +11,6 @@ from models.track import Track
 from repositories.track_repository import TrackRepository
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_selected import TrackSelected
-from ui.widgets import current_track_control_bar
 from ui.widgets.current_track_control_bar import CurrentTrackControlBar
 from ui.widgets.music_player import MusicPlayer
 from ui.widgets.shell import Shell
@@ -19,10 +19,40 @@ from values.playlist import Playlist
 
 
 class App(BaseApp[None]):
+    CSS = """
+        App {
+            height: 100%;
+        }
+
+        #left {
+            padding: 1;
+        }
+
+        MusicPlayer {
+            width: 1fr;
+            height: 1fr;
+            align: center middle;
+        }
+
+        Shell {
+            max_width: 100%;
+            height: 40%;
+        }
+
+        TrackList {
+            max_width: 100%;
+            height: 100%;
+        }
+
+        CurrentTrackControlBar {
+            height: auto;
+        }
+    """
+
     TITLE = "sccli"
 
     playlist: Reactive[Playlist] = reactive(Playlist(tracks=()))
-    current_track: Reactive[Track | None] = reactive(None)
+    current_track: Reactive[Track | None] = reactive(None, layout=True)
 
     @inject
     def __init__(
@@ -66,28 +96,10 @@ class App(BaseApp[None]):
 
     async def on_mount(self) -> None:
         self.theme = "rose-pine"
-        self.styles.height = "100%"
-
-        left = self.query_one("#left")
-        left.styles.padding = 1
-
-        music_player = self.query_one(MusicPlayer)
-        music_player.styles.width = "1fr"
-        music_player.styles.height = "1fr"
-        music_player.styles.align = ("center", "middle")
 
         shell = self.query_one(Shell)
-        shell.styles.max_width = "100%"
-        shell.styles.height = "40%"
 
         self.logger.attach_sink(shell.write)
-
-        track_list = self.query_one(TrackList)
-        track_list.styles.max_width = "100%"
-        track_list.styles.height = "100%"
-
-        current_track_control_bar = self.query_one(CurrentTrackControlBar)
-        current_track_control_bar.styles.height = "auto"
 
         self.playlist = Playlist(
             tracks=await self.track_repository.get(),

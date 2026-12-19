@@ -8,6 +8,28 @@ from ui.components.statics.track_total_time import TrackTotalTime
 
 
 class TrackProgressBarComponent(Widget):
+    DEFAULT_CSS = """
+        TrackProgressBarComponent {
+            layout: horizontal;
+            width: 100%;
+            height: auto;
+
+            & > TrackCurrentTime {
+                width: auto;
+                margin: 0 1 0 0;
+            }
+
+            & > TrackProgressBar {
+                width: 1fr;
+            }
+
+            & > TrackTotalTime {
+                width: auto;
+                margin: 0 0 0 1;
+            }
+        }
+    """
+
     current_track_playtime: Reactive[int] = reactive(0)
     current_track_duration: Reactive[int] = reactive(0)
 
@@ -24,19 +46,3 @@ class TrackProgressBarComponent(Widget):
         yield TrackTotalTime().data_bind(
             seconds=TrackProgressBarComponent.current_track_duration,
         )
-
-    def on_mount(self) -> None:
-        self.styles.layout = "horizontal"
-        self.styles.width = "100%"
-        self.styles.height = "auto"
-
-        track_playtime = self.query_one(TrackCurrentTime)
-        track_playtime.styles.width = "auto"
-        track_playtime.styles.margin = (0, 1, 0, 0)
-
-        progress_bar = self.query_one(TrackProgressBar)
-        progress_bar.styles.width = "1fr"
-
-        track_duration = self.query_one(TrackTotalTime)
-        track_duration.styles.width = "auto"
-        track_duration.styles.margin = (0, 0, 0, 1)

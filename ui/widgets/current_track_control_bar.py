@@ -23,6 +23,47 @@ from values.playlist import Playlist
 
 
 class CurrentTrackControlBar(Widget):
+    DEFAULT_CSS = """
+        CurrentTrackControlBar {
+            width: 100%;
+            height: auto;
+        }
+
+        #CurrentTrackControlBarContainer {
+            layout: horizontal;
+            width: 100%;
+            height: auto;
+            align-vertical: middle;
+        }
+
+        #CurrentTrackControlBarContainer > * {
+            width: auto;
+            height: auto;
+            padding: 0;
+            margin: 0 1 0 0;
+        }
+
+        #CurrentTrackControlBarContainer > TrackProgressBarComponent {
+            width: 1fr;
+        }
+
+        #volume {
+            width: auto;
+            height: auto;
+        }
+
+        #volume > VolumeSlider {
+            width: auto;
+            height: auto;
+        }
+
+        #CurrentTrackControlBarContainer > Image {
+            width: 6;
+            height: 3;
+            margin: 0;
+        }
+    """
+
     playlist: Reactive[Playlist] = reactive(Playlist(tracks=()))
     current_track: Reactive[Track | None] = reactive(None)
 
@@ -43,7 +84,7 @@ class CurrentTrackControlBar(Widget):
         super().__init__()
 
     def compose(self) -> ComposeResult:
-        with Horizontal(id=f"{self.__class__.__name__}-container"):
+        with Horizontal(id="CurrentTrackControlBarContainer"):
             yield MusicPlayerButtonsComponent().data_bind(
                 is_playing=self.__class__.is_playing,
             )
@@ -63,41 +104,6 @@ class CurrentTrackControlBar(Widget):
             yield Image()
 
     def on_mount(self) -> None:
-        # the bar: full width, exactly as tall as its tallest child
-        self.styles.width = "100%"
-        self.styles.height = "auto"
-        self.styles.background = "red"
-
-        # one row of widgets, left to right, vertically centered
-        container = self.query_one(f"#{self.__class__.__name__}-container")
-        container.styles.layout = "horizontal"
-        container.styles.width = "100%"
-        container.styles.height = "auto"
-        container.styles.align_vertical = "middle"
-
-        # every child takes only the room its content needs, with a 1 column gap
-        for child in container.children:
-            child.styles.width = "auto"
-            child.styles.height = "auto"
-            child.styles.padding = 0
-            child.styles.margin = (0, 1, 0, 0)
-
-        # the progress bar stretches over the free space
-        progress_bar = self.query_one(TrackProgressBarComponent)
-        progress_bar.styles.width = "1fr"
-        progress_bar.styles.background = "green"
-
-        # the slider inside the #volume container
-        volume_slider = self.query_one(VolumeSlider)
-        volume_slider.styles.width = "auto"
-        volume_slider.styles.height = "auto"
-
-        # the cover art is the only fixed size element, so it sets the bar's height
-        image = self.query_one(Image)
-        image.styles.width = 6
-        image.styles.height = 3
-        image.styles.margin = 0
-
         self.set_interval(1, self.update_current_track_info)
 
         self.register_player_events()

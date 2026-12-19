@@ -23,6 +23,52 @@ from values.playlist import Playlist
 
 
 class MusicPlayer(Widget):
+    DEFAULT_CSS = """
+        MusicPlayer {
+            align_horizontal: center;
+        }
+
+        #music-player-container {
+            align_vertical: middle;
+        }
+
+        #music-player-container > * {
+            padding: 0 0 1 0;
+        }
+
+        #music-player-container Image {
+            width: 50;
+            height: 23;
+            align_horizontal: center;
+        }
+
+        #music-player-container MusicPlayerButtonsComponent {
+            width: auto;
+            align_horizontal: center;
+        }
+
+        #music-player-container TrackProgressBarComponent {
+            width: auto;
+            align_horizontal: center;
+        }
+
+        #music-player-footer {
+            dock: bottom;
+            width: 100%;
+            height: auto;
+        }
+
+        #music-player-volume {
+            height: auto;
+            align_horizontal: right;
+        }
+
+        #music-player-volume VolumeSlider {
+            width: auto;
+            height: auto;
+        }
+    """
+
     playlist: Reactive[Playlist] = reactive(Playlist(tracks=()))
     current_track: Reactive[Track | None] = reactive(None)
 
@@ -64,47 +110,10 @@ class MusicPlayer(Widget):
                 )
 
             with Horizontal(id="music-player-footer"):
-                with Container(id="volume"):
+                with Container(id="music-player-volume"):
                     yield VolumeSlider()
 
     def on_mount(self) -> None:
-        self.styles.align_horizontal = "center"
-
-        container = self.query_one("#music-player-container")
-
-        for child in container.children:
-            child.styles.padding = (0, 0, 1, 0)
-
-        container.styles.align_vertical = "middle"
-
-        image = self.query_one(Image)
-        image.styles.width = 50
-        image.styles.height = 23
-        image.styles.align_horizontal = "center"
-
-        buttons = self.query_one(MusicPlayerButtonsComponent)
-        buttons.styles.width = "auto"
-        buttons.styles.align_horizontal = "center"
-
-        self.query_one(TrackMetadata)
-
-        progress_bar = self.query_one(TrackProgressBarComponent)
-        progress_bar.styles.width = "auto"
-        progress_bar.styles.align_horizontal = "center"
-
-        footer = self.query_one("#music-player-footer")
-        footer.styles.dock = "bottom"
-        footer.styles.width = "100%"
-        footer.styles.height = "auto"
-
-        volume = self.query_one("#volume")
-        volume.styles.height = "auto"
-        volume.styles.align_horizontal = "right"
-
-        volume_slider = self.query_one(VolumeSlider)
-        volume_slider.styles.width = "auto"
-        volume_slider.styles.height = "auto"
-
         self.set_interval(1, self.update_current_track_info)
 
         self.register_player_events()

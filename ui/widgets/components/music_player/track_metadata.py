@@ -8,6 +8,26 @@ from ui.components.statics.track_username import TrackUsername
 
 
 class TrackMetadata(Widget):
+    DEFAULT_CSS = """
+        TrackMetadata {
+            width: 100%;
+            height: auto;
+
+            & > TrackUsername {
+                width: 100%;
+                margin: 0 0 0 1;
+                text_align: center;
+            }
+
+            & > TrackTitle {
+                width: 100%;
+                margin: 0 0 0 1;
+                text_align: center;
+            }
+        }
+
+    """
+
     current_track: Reactive[Track | None] = reactive(None)
 
     username: Reactive[str] = reactive("")
@@ -21,20 +41,6 @@ class TrackMetadata(Widget):
         yield TrackTitle().data_bind(
             title=TrackMetadata.title,
         )
-
-    def on_mount(self) -> None:
-        self.styles.width = "100%"
-        self.styles.height = "auto"
-
-        username = self.query_one(TrackUsername)
-        username.styles.width = "100%"
-        username.styles.margin = (0, 0, 0, 1)
-        username.styles.text_align = "center"
-
-        title = self.query_one(TrackTitle)
-        title.styles.width = "100%"
-        title.styles.margin = (0, 0, 0, 1)
-        title.styles.text_align = "center"
 
     def watch_current_track(self, track: Track | None) -> None:
         if track is None:
