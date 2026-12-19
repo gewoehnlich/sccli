@@ -31,7 +31,6 @@ class SqliteDatabase(Database):
     def _configure(
         self, dbapi_connection: sqlite3.Connection, _: ConnectionPoolEntry
     ) -> None:
-        # synchronous on purpose, exactly like your original
         cursor = dbapi_connection.cursor()
 
         cursor.execute("PRAGMA foreign_keys=ON")

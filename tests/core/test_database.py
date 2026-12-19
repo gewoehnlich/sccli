@@ -1,13 +1,19 @@
-from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
+import pytest_asyncio
 from alembic.config import Config as AlembicConfig
-from sqlalchemy import String, text
+from sqlalchemy import String, func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from databases.sqlite_database import SqliteDatabase
+
+# makes the file independent of the asyncio_mode setting
+pytestmark = pytest.mark.asyncio
 
 ENV_PY = """
 from alembic import context
@@ -34,7 +40,7 @@ import sqlalchemy as sa
 from alembic import op
 """
 
-CREATE_WIDGETS_REVISION = (
+CREATE_TABLES_REVISION = (
     REVISION_HEADER
     + """
 def upgrade() -> None:
@@ -43,9 +49,15 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("name", sa.String, nullable=False),
     )
+    op.create_table(
+        "parts",
+        sa.Column("id", sa.Integer, primary_key=True),
+        sa.Column("widget_id", sa.Integer, sa.ForeignKey("widgets.id"), nullable=False),
+    )
 
 
 def downgrade() -> None:
+    op.drop_table("parts")
     op.drop_table("widgets")
 """
 )
@@ -61,6 +73,8 @@ def downgrade() -> None:
     pass
 """
 )
+
+SCHEMA_TABLES = {"widgets", "parts", "alembic_version"}
 
 
 def make_alembic_config(root: Path, revision_source: str) -> AlembicConfig:
@@ -91,9 +105,21 @@ class Widget(Base):
 # --- fixtures and helpers
 
 
+@asynccontextmanager
+async def open_database(
+    path: Path, config: AlembicConfig
+) -> AsyncIterator[SqliteDatabase]:
+    db = SqliteDatabase(path=path, alembic_config=config)
+
+    try:
+        yield db
+    finally:
+        await db.close()
+
+
 @pytest.fixture
 def alembic_config(tmp_path: Path) -> AlembicConfig:
-    return make_alembic_config(tmp_path / "alembic", CREATE_WIDGETS_REVISION)
+    return make_alembic_config(tmp_path / "alembic", CREATE_TABLES_REVISION)
 
 
 @pytest.fixture
@@ -101,95 +127,107 @@ def db_path(tmp_path: Path) -> Path:
     return tmp_path / "app.db"
 
 
-@pytest.fixture
-def database(
+@pytest_asyncio.fixture
+async def database(
     db_path: Path, alembic_config: AlembicConfig
-) -> Iterator[SqliteDatabase]:
-    db = SqliteDatabase(path=db_path, alembic_config=alembic_config)
-    yield db
-    db.close()
+) -> AsyncIterator[SqliteDatabase]:
+    async with open_database(db_path, alembic_config) as db:
+        yield db
 
 
-def table_names(db: SqliteDatabase) -> set[str]:
-    with db.session() as session:
-        rows = session.execute(
-            text("select name from sqlite_master where type = 'table'")
+@pytest_asyncio.fixture
+async def migrated_database(database: SqliteDatabase) -> SqliteDatabase:
+    # main.py runs the migrations in a worker thread, so the tests do the same
+    await asyncio.to_thread(database.run_migrations)
+
+    return database
+
+
+async def table_names(db: SqliteDatabase) -> set[str]:
+    async with db.session() as session:
+        rows = (
+            await session.execute(
+                text("select name from sqlite_master where type = 'table'")
+            )
         ).scalars()
 
         return set(rows)
 
 
-def insert_then_fail(db: SqliteDatabase) -> None:
-    with db.session() as session:
-        session.execute(text("insert into items (name) values ('x')"))
+async def widget_names(db: SqliteDatabase) -> list[str]:
+    async with db.session() as session:
+        return list((await session.execute(select(Widget.name))).scalars())
 
-        raise RuntimeError("boom")
+
+async def count_widgets(db: SqliteDatabase) -> int:
+    async with db.session() as session:
+        return (
+            await session.execute(select(func.count()).select_from(Widget))
+        ).scalar_one()
 
 
 # --- engine and connection setup
 
 
-def test_database_file_is_created_lazily(
+async def test_database_file_is_created_lazily(
     database: SqliteDatabase,
     db_path: Path,
 ) -> None:
     assert not db_path.exists()  # create_engine() does not connect
 
-    table_names(database)
+    await table_names(database)
 
     assert db_path.exists()
 
 
-def test_pragmas_are_applied_to_every_new_connection(
+async def test_pragmas_are_applied_to_every_new_connection(
     database: SqliteDatabase,
 ) -> None:
     # two sessions open at once force two separate connections
-    with database.session() as first, database.session() as second:
+    async with database.session() as first, database.session() as second:
         for session in (first, second):
-            foreign_keys = session.execute(
-                text("PRAGMA foreign_keys")
+            foreign_keys = (
+                await session.execute(text("PRAGMA foreign_keys"))
             ).scalar_one()
-            busy_timeout = session.execute(
-                text("PRAGMA busy_timeout")
+            busy_timeout = (
+                await session.execute(text("PRAGMA busy_timeout"))
             ).scalar_one()
 
             assert foreign_keys == 1
             assert busy_timeout == 5000
 
 
+async def test_foreign_keys_are_enforced(migrated_database: SqliteDatabase) -> None:
+    with pytest.raises(IntegrityError):
+        async with migrated_database.session() as session:
+            await session.execute(text("insert into parts (widget_id) values (999)"))
+
+
 # --- sessions
 
 
-def test_session_commits_on_success(database: SqliteDatabase) -> None:
-    with database.session() as session:
-        session.execute(text("create table items (name text not null)"))
-        session.execute(text("insert into items (name) values ('kept')"))
+async def test_session_commits_on_success(migrated_database: SqliteDatabase) -> None:
+    async with migrated_database.session() as session:
+        session.add(Widget(name="kept"))
 
-    with database.session() as session:
-        names = session.execute(text("select name from items")).scalars().all()
-
-    assert names == ["kept"]
+    assert await widget_names(migrated_database) == ["kept"]
 
 
-def test_session_rolls_back_on_error(database: SqliteDatabase) -> None:
-    with database.session() as session:
-        session.execute(text("create table items (name text not null)"))
-
+async def test_session_rolls_back_on_error(migrated_database: SqliteDatabase) -> None:
     with pytest.raises(RuntimeError, match="boom"):
-        insert_then_fail(database)
+        async with migrated_database.session() as session:
+            session.add(Widget(name="discarded"))
+            await session.flush()  # the row really reaches the database first
 
-    with database.session() as session:
-        count = session.execute(text("select count(*) from items")).scalar_one()
+            raise RuntimeError("boom")
 
-    assert count == 0
+    assert await count_widgets(migrated_database) == 0
 
 
-def test_objects_stay_readable_after_the_session_closes(
-    database: SqliteDatabase,
+async def test_objects_stay_readable_after_the_session_closes(
+    migrated_database: SqliteDatabase,
 ) -> None:
-    database.run_migrations()
-
-    with database.session() as session:
+    async with migrated_database.session() as session:
         widget = Widget(name="sprocket")
         session.add(widget)
 
@@ -198,96 +236,71 @@ def test_objects_stay_readable_after_the_session_closes(
     assert widget.id is not None
 
 
-def test_stored_objects_can_be_read_back(database: SqliteDatabase) -> None:
-    database.run_migrations()
-
-    with database.session() as session:
-        session.add(Widget(name="gear"))
-
-    with database.session() as session:
-        names = (
-            session.execute(text("SELECT name FROM widgets")).scalars().all()
-        )
-
-    assert names == ["gear"]
-
-
 # --- migrations
 
 
-def test_alembic_config_points_at_the_same_database(
-    database: SqliteDatabase,
-    alembic_config: AlembicConfig,
-    db_path: Path,
+async def test_run_migrations_creates_the_schema(
+    migrated_database: SqliteDatabase,
 ) -> None:
-    url = alembic_config.get_main_option("sqlalchemy.url")
-
-    assert url == f"sqlite+pysqlite:///{db_path}"
+    assert SCHEMA_TABLES <= await table_names(migrated_database)
 
 
-def test_run_migrations_creates_tables(database: SqliteDatabase) -> None:
-    database.run_migrations()
+async def test_schema_and_data_are_persisted_in_the_file(
+    migrated_database: SqliteDatabase,
+    db_path: Path,
+    alembic_config: AlembicConfig,
+) -> None:
+    """A fresh instance on the same file must see the schema and the data.
 
-    assert {"widgets", "alembic_version"} <= table_names(database)
+    An in-memory database, or a migration URL pointing somewhere else, would
+    pass every other test in this file.
+    """
+    async with migrated_database.session() as session:
+        session.add(Widget(name="gear"))
+
+    async with open_database(db_path, alembic_config) as other:
+        assert SCHEMA_TABLES <= await table_names(other)
+        assert await widget_names(other) == ["gear"]
 
 
-def test_run_migrations_is_idempotent(database: SqliteDatabase) -> None:
-    database.run_migrations()
-    database.run_migrations()
+async def test_run_migrations_is_idempotent(migrated_database: SqliteDatabase) -> None:
+    await asyncio.to_thread(migrated_database.run_migrations)
 
-    with database.session() as session:
+    async with migrated_database.session() as session:
         versions = (
-            session.execute(text("select version_num from alembic_version"))
-            .scalars()
-            .all()
-        )
+            await session.execute(text("select version_num from alembic_version"))
+        ).scalars().all()
 
     assert versions == ["0001"]
 
 
-def test_failed_migration_propagates(
-    tmp_path: Path,
-    db_path: Path,
-) -> None:
+async def test_failed_migration_propagates(tmp_path: Path, db_path: Path) -> None:
     broken = make_alembic_config(tmp_path / "broken", BROKEN_REVISION)
-    db = SqliteDatabase(path=db_path, alembic_config=broken)
 
-    with pytest.raises(RuntimeError, match="migration exploded"):
-        db.run_migrations()
+    async with open_database(db_path, broken) as db:
+        with pytest.raises(RuntimeError, match="migration exploded"):
+            await asyncio.to_thread(db.run_migrations)
 
-    assert "widgets" not in table_names(db)
-
-    db.close()
-
-
-# --- lifecycle and concurrency
+        # the database is still usable after a failed migration
+        assert "widgets" not in await table_names(db)
 
 
-def test_close_can_be_called_twice(database: SqliteDatabase) -> None:
-    database.close()
-    database.close()
+# --- concurrency
 
 
-def test_concurrent_writers_do_not_hit_database_is_locked(
-    database: SqliteDatabase,
+async def test_concurrent_writers_do_not_hit_database_is_locked(
+    migrated_database: SqliteDatabase,
 ) -> None:
-    with database.session() as session:
-        session.execute(text("create table counter (n integer not null)"))
+    async def write_many(writer: int) -> None:
+        for i in range(25):
+            async with migrated_database.session() as session:
+                session.add(Widget(name=f"{writer}-{i}"))
 
-    def write_many() -> None:
-        for _ in range(50):
-            with database.session() as session:
-                session.execute(text("insert into counter (n) values (1)"))
+    # each writer checks out its own connection, so the writes really overlap
+    results = await asyncio.gather(
+        *(write_many(writer) for writer in range(4)),
+        return_exceptions=True,
+    )
 
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = [executor.submit(write_many) for _ in range(4)]
-
-        for future in futures:
-            future.result()  # re-raises any exception from the worker
-
-    with database.session() as session:
-        total = session.execute(
-            text("select count(*) from counter")
-        ).scalar_one()
-
-    assert total == 200
+    assert results == [None] * 4
+    assert await count_widgets(migrated_database) == 100

@@ -10,10 +10,7 @@ from core.model import Model
 class Repository[ModelT: Model]:
     model: type[ModelT]
 
-    def __init__(
-        self,
-        database: Database,
-    ) -> None:
+    def __init__(self, database: Database) -> None:
         self._database: Database = database
 
     async def get(self, **kwargs: dict[str, Any]) -> Sequence[ModelT]:
