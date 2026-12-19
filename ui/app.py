@@ -10,6 +10,8 @@ from models.track import Track
 from repositories.track_repository import TrackRepository
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_selected import TrackSelected
+from ui.widgets import current_track_control_bar
+from ui.widgets.current_track_control_bar import CurrentTrackControlBar
 from ui.widgets.music_player import MusicPlayer
 from ui.widgets.shell import Shell
 from ui.widgets.track_list import TrackList
@@ -55,6 +57,11 @@ class App(BaseApp[None]):
                 playlist=App.playlist,
             )
 
+        yield CurrentTrackControlBar().data_bind(
+            playlist=App.playlist,
+            current_track=App.current_track,
+        )
+
         yield Footer(id="footer")
 
     async def on_mount(self) -> None:
@@ -78,6 +85,9 @@ class App(BaseApp[None]):
         track_list = self.query_one(TrackList)
         track_list.styles.max_width = "100%"
         track_list.styles.height = "100%"
+
+        current_track_control_bar = self.query_one(CurrentTrackControlBar)
+        current_track_control_bar.styles.height = "auto"
 
         self.playlist = Playlist(
             tracks=await self.track_repository.get(),

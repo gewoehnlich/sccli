@@ -35,7 +35,7 @@ class TrackProgressBarComponent(Widget):
         track_playtime.styles.margin = (0, 1, 0, 0)
 
         progress_bar = self.query_one(TrackProgressBar)
-        progress_bar.styles.width = "auto"
+        progress_bar.styles.width = "1fr"
 
         track_duration = self.query_one(TrackTotalTime)
         track_duration.styles.width = "auto"
