@@ -58,8 +58,8 @@ class CurrentTrackControlBar(Widget):
         }
 
         #CurrentTrackControlBarContainer > Image {
-            width: 6;
-            height: 3;
+            width: 4;
+            height: 2;
             margin: 0;
         }
     """
