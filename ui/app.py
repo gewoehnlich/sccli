@@ -43,10 +43,6 @@ class App(BaseApp[None]):
             max_width: 100%;
             height: 100%;
         }
-
-        CurrentTrackControlBar {
-            height: auto;
-        }
     """
 
     TITLE = "sccli"

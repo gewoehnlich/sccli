@@ -5,7 +5,7 @@ from textual.widgets import Static
 class TrackTitle(Static):
     DEFAULT_CSS = """
         TrackTitle {
-            width: 100%;
+            width: auto;
             height: auto;
         }
     """

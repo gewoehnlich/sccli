@@ -1,6 +1,7 @@
 from textual.app import ComposeResult
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
+from textual.widgets import Static
 
 from models.track import Track
 from ui.components.statics.track_title import TrackTitle
@@ -12,17 +13,21 @@ class TrackMetadata(Widget):
         TrackMetadata {
             width: 100%;
             height: auto;
+            layout: horizontal;
 
             & > TrackUsername {
-                width: 100%;
-                margin: 0 0 0 1;
-                text_align: center;
+                width: auto;
+                padding: 0 1 0 0;
+            }
+
+            & > #track-metadata-separator {
+                width: auto;
+                height: auto;
+                padding: 0 1 0 0;
             }
 
             & > TrackTitle {
-                width: 100%;
-                margin: 0 0 0 1;
-                text_align: center;
+                width: 1fr;
             }
         }
 
@@ -38,9 +43,15 @@ class TrackMetadata(Widget):
             username=TrackMetadata.username,
         )
 
+        yield Static(id='track-metadata-separator')
+
         yield TrackTitle().data_bind(
             title=TrackMetadata.title,
         )
+
+    def on_mount(self) -> None:
+        separator = self.query_one('#track-metadata-separator')
+        separator.update(content='-')
 
     def watch_current_track(self, track: Track | None) -> None:
         if track is None:

@@ -5,8 +5,9 @@ from textual.widgets import Static
 class TrackUsername(Static):
     DEFAULT_CSS = """
         TrackUsername {
-            width: 100%;
+            width: auto;
             height: auto;
+            color: $primary;
         }
     """
 
