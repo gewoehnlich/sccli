@@ -10,6 +10,8 @@ from di.actions_container import ActionsContainer
 from models.track import Track
 from ui.components.buttons.repeat_button import RepeatButton
 from ui.components.buttons.shuffle_button import ShuffleButton
+from ui.components.buttons.like_track_button import LikeTrackButton
+from ui.components.buttons.follow_user_button import FollowUserButton
 
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
@@ -30,6 +32,7 @@ class CurrentTrackControlBar(Widget):
         CurrentTrackControlBar {
             width: 100%;
             height: 3;
+            margin-top: 1;
             margin-bottom: 1;
         }
 
@@ -59,6 +62,7 @@ class CurrentTrackControlBar(Widget):
         #volume > VolumeSlider {
             width: auto;
             height: auto;
+            padding: 1 0 0 0;
         }
 
         #track-something {
@@ -93,6 +97,8 @@ class CurrentTrackControlBar(Widget):
     is_playing: Reactive[bool] = reactive(False)
     is_shuffled: Reactive[bool] = reactive(False)
     is_repeated: Reactive[bool] = reactive(False)
+    is_liked: Reactive[bool] = reactive(False)
+    is_following: Reactive[bool] = reactive(False)
 
     current_track_playtime: Reactive[int] = reactive(0)
     current_track_duration: Reactive[int] = reactive(0)
@@ -114,15 +120,6 @@ class CurrentTrackControlBar(Widget):
                 is_playing=self.__class__.is_playing,
             )
 
-            with Container(id="shuffle-repeat"):
-                yield ShuffleButton().data_bind(
-                    is_shuffled=self.__class__.is_shuffled,
-                )
-
-                yield RepeatButton().data_bind(
-                    is_repeated=self.__class__.is_repeated,
-                )
-
             with Horizontal(id="track-something"):
                 yield Image()
 
@@ -136,10 +133,25 @@ class CurrentTrackControlBar(Widget):
                         current_track_duration=self.__class__.current_track_duration,
                     )
 
-
             with Container(id="volume"):
                 yield VolumeSlider()
 
+            with Container(id="shuffle-repeat"):
+                yield ShuffleButton().data_bind(
+                    is_shuffled=self.__class__.is_shuffled,
+                )
+
+                yield RepeatButton().data_bind(
+                    is_repeated=self.__class__.is_repeated,
+                )
+
+                yield LikeTrackButton().data_bind(
+                    is_liked=self.__class__.is_liked,
+                )
+
+                yield FollowUserButton().data_bind(
+                    is_following=self.__class__.is_following,
+                )
 
     def on_mount(self) -> None:
         self.set_interval(1, self.update_current_track_info)

@@ -14,10 +14,6 @@ class MusicPlayerButtonsComponent(Widget):
             layout: horizontal;
             width: auto;
             height: auto;
-
-            & > * {
-                width: 3;
-            }
         }
     """
 

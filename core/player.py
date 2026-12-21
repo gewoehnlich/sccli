@@ -3,6 +3,8 @@ from collections.abc import Callable
 
 
 class Player:
+    MAX_VOLUME: int = 100
+
     def __init__(self) -> None:
         self._track_finished_callbacks: list[Callable[[], None]] = []
 

@@ -1,7 +1,9 @@
 from dependency_injector.wiring import Provide, inject
 from textual.app import ComposeResult
+from textual.containers import Horizontal
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
+from textual.widgets import Static
 
 from core.di_container import DiContainer
 from core.player import Player
@@ -15,14 +17,39 @@ from ui.events.volume_changed import VolumeChanged
 class VolumeSlider(Widget):
     DEFAULT_CSS = """
         VolumeSlider {
-            layout: horizontal;
+            layout: vertical;
 
-            & > VolumeStatic {
-                padding: 0 0 0 1;
-                width: 4;
-            }
+            min-width: 21;
+            width: 21;
+            max-width: 21;
+
+            height: 2;
+        }
+
+        #volume-slider-static-container {
+            width: auto;
+            height: auto;
+        }
+
+        #volume-slider-label {
+            width: auto;
+            padding: 0 1 0 0;
+        }
+
+        #volume-slider-value {
+            padding: 0;
+            width: auto;
+        }
+
+        #volume-slider-percent {
+            width: auto;
+        }
+
+        VolumeProgressBar {
+            width: 21;
         }
     """
+
     volume: Reactive[int | None] = reactive(None)
 
     @inject
@@ -39,13 +66,31 @@ class VolumeSlider(Widget):
         super().__init__(id="volume-slider")
 
     def compose(self) -> ComposeResult:
-        yield VolumeProgressBar().data_bind(
+        with Horizontal(
+            id='volume-slider-static-container',
+        ):
+            yield Static(
+                id="volume-slider-label",
+                content="VOLUME:",
+            )
+
+            yield VolumeStatic(
+                id="volume-slider-value"
+            ).data_bind(
+                volume=VolumeSlider.volume,
+            )
+
+            yield Static(
+                id="volume-slider-percent",
+                content="%",
+            )
+
+        yield VolumeProgressBar(
+            max_volume=self.player.MAX_VOLUME,
+        ).data_bind(
             volume=VolumeSlider.volume,
         )
 
-        yield VolumeStatic().data_bind(
-            volume=VolumeSlider.volume,
-        )
 
     async def on_mount(self) -> None:
         volume_setting = await self.setting_repository.get_one(
