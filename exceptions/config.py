@@ -35,7 +35,7 @@ class ConfigFileNotFoundError(ConfigError):
 
 
 class CannotReadConfigFileError(ConfigError):
-    def __init__( self, path: Path,) -> None:
+    def __init__(self, path: Path) -> None:
         self.message = f"Cannot read config file: {path}"
 
 

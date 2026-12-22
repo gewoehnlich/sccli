@@ -6,6 +6,8 @@ import pytest
 from core.config_loader import ConfigLoader
 from exceptions.config import (
     CannotReadConfigFileError,
+    ClientIdInvalidFormatError,
+    ClientSecretInvalidFormatError,
     ConfigFileIsEmptyError,
     ConfigFileMustBeUtf8EncodedError,
     ConfigFileNotFoundError,
@@ -13,8 +15,6 @@ from exceptions.config import (
     InvalidConfigFileFormatError,
     InvalidYamlConfigError,
     NoPermissionToReadConfigError,
-    ClientSecretInvalidFormatError,
-    ClientIdInvalidFormatError,
 )
 
 

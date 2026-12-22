@@ -137,7 +137,7 @@ def db_path(tmp_path: Path) -> Path:
 @pytest.fixture
 async def database(
     db_path: Path, alembic_config: AlembicConfig
-) -> AsyncGenerator[SqliteDatabase, None]:
+) -> AsyncGenerator[SqliteDatabase]:
     db = SqliteDatabase(path=db_path, alembic_config=alembic_config)
     db.run_migrations()
 
@@ -159,10 +159,14 @@ def gadgets(database: SqliteDatabase) -> GadgetRepository:
 
 async def count_rows(database: SqliteDatabase, model: type[Base]) -> int:
     async with database.session() as session:
-        return await session.scalar(select(func.count()).select_from(model)) or 0
+        return (
+            await session.scalar(select(func.count()).select_from(model)) or 0
+        )
 
 
-async def find(repository: WidgetRepository, **filters: Any) -> Sequence[Widget]:
+async def find(
+    repository: WidgetRepository, **filters: Any
+) -> Sequence[Widget]:
     # `get` is annotated `**kwargs: dict[str, Any]`, which type checkers read as
     # "every value is a dict". This helper keeps that out of the tests.
     return await repository.get(**filters)
@@ -210,7 +214,9 @@ async def test_get_returns_nothing_when_no_row_matches(
     assert len(await find(widgets, color="green")) == 0
 
 
-async def test_get_with_none_matches_null_values(widgets: WidgetRepository) -> None:
+async def test_get_with_none_matches_null_values(
+    widgets: WidgetRepository,
+) -> None:
     await seed(widgets)
 
     found = await find(widgets, color=None)
@@ -218,7 +224,9 @@ async def test_get_with_none_matches_null_values(widgets: WidgetRepository) -> N
     assert [widget.name for widget in found] == ["washer"]
 
 
-async def test_get_with_an_unknown_column_raises(widgets: WidgetRepository) -> None:
+async def test_get_with_an_unknown_column_raises(
+    widgets: WidgetRepository,
+) -> None:
     with pytest.raises(InvalidRequestError):
         await find(widgets, colour="red")  # typo on purpose
 
@@ -237,7 +245,9 @@ async def test_get_results_are_readable_after_the_session_closed(
 # --- get_one(): lookup by primary key
 
 
-async def test_get_one_finds_a_row_by_integer_key(widgets: WidgetRepository) -> None:
+async def test_get_one_finds_a_row_by_integer_key(
+    widgets: WidgetRepository,
+) -> None:
     stored = await widgets.store(Widget(name="sprocket", color="red"))
 
     found = await widgets.get_one(stored.id)
@@ -246,7 +256,9 @@ async def test_get_one_finds_a_row_by_integer_key(widgets: WidgetRepository) -> 
     assert found.name == "sprocket"
 
 
-async def test_get_one_finds_a_row_by_string_key(gadgets: GadgetRepository) -> None:
+async def test_get_one_finds_a_row_by_string_key(
+    gadgets: GadgetRepository,
+) -> None:
     await gadgets.store(Gadget(code="g-1", label="first"))
 
     found = await gadgets.get_one("g-1")

@@ -43,15 +43,15 @@ class TrackMetadata(Widget):
             username=TrackMetadata.username,
         )
 
-        yield Static(id='track-metadata-separator')
+        yield Static(id="track-metadata-separator")
 
         yield TrackTitle().data_bind(
             title=TrackMetadata.title,
         )
 
     def on_mount(self) -> None:
-        separator = self.query_one('#track-metadata-separator')
-        separator.update(content='-')
+        separator = self.query_one("#track-metadata-separator")
+        separator.update(content="-")
 
     def watch_current_track(self, track: Track | None) -> None:
         if track is None:

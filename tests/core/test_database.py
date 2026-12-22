@@ -197,23 +197,31 @@ async def test_pragmas_are_applied_to_every_new_connection(
             assert busy_timeout == 5000
 
 
-async def test_foreign_keys_are_enforced(migrated_database: SqliteDatabase) -> None:
+async def test_foreign_keys_are_enforced(
+    migrated_database: SqliteDatabase,
+) -> None:
     with pytest.raises(IntegrityError):
         async with migrated_database.session() as session:
-            await session.execute(text("insert into parts (widget_id) values (999)"))
+            await session.execute(
+                text("insert into parts (widget_id) values (999)")
+            )
 
 
 # --- sessions
 
 
-async def test_session_commits_on_success(migrated_database: SqliteDatabase) -> None:
+async def test_session_commits_on_success(
+    migrated_database: SqliteDatabase,
+) -> None:
     async with migrated_database.session() as session:
         session.add(Widget(name="kept"))
 
     assert await widget_names(migrated_database) == ["kept"]
 
 
-async def test_session_rolls_back_on_error(migrated_database: SqliteDatabase) -> None:
+async def test_session_rolls_back_on_error(
+    migrated_database: SqliteDatabase,
+) -> None:
     with pytest.raises(RuntimeError, match="boom"):
         async with migrated_database.session() as session:
             session.add(Widget(name="discarded"))
@@ -242,7 +250,7 @@ async def test_objects_stay_readable_after_the_session_closes(
 async def test_run_migrations_creates_the_schema(
     migrated_database: SqliteDatabase,
 ) -> None:
-    assert SCHEMA_TABLES <= await table_names(migrated_database)
+    assert await table_names(migrated_database) >= SCHEMA_TABLES
 
 
 async def test_schema_and_data_are_persisted_in_the_file(
@@ -259,22 +267,32 @@ async def test_schema_and_data_are_persisted_in_the_file(
         session.add(Widget(name="gear"))
 
     async with open_database(db_path, alembic_config) as other:
-        assert SCHEMA_TABLES <= await table_names(other)
+        assert await table_names(other) >= SCHEMA_TABLES
         assert await widget_names(other) == ["gear"]
 
 
-async def test_run_migrations_is_idempotent(migrated_database: SqliteDatabase) -> None:
+async def test_run_migrations_is_idempotent(
+    migrated_database: SqliteDatabase,
+) -> None:
     await asyncio.to_thread(migrated_database.run_migrations)
 
     async with migrated_database.session() as session:
         versions = (
-            await session.execute(text("select version_num from alembic_version"))
-        ).scalars().all()
+            (
+                await session.execute(
+                    text("select version_num from alembic_version")
+                )
+            )
+            .scalars()
+            .all()
+        )
 
     assert versions == ["0001"]
 
 
-async def test_failed_migration_propagates(tmp_path: Path, db_path: Path) -> None:
+async def test_failed_migration_propagates(
+    tmp_path: Path, db_path: Path
+) -> None:
     broken = make_alembic_config(tmp_path / "broken", BROKEN_REVISION)
 
     async with open_database(db_path, broken) as db:

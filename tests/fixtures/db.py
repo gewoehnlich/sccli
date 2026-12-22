@@ -72,7 +72,9 @@ def alembic_config(tmp_path: Path) -> AlembicConfig:
 @pytest.fixture
 def db_path(tmp_path: Path) -> Path:
     di_container: DiContainer = DiContainer()
-    tests_database_name: str = di_container.config.provided.tests.database.name or 'tests.db'
+    tests_database_name: str = (
+        di_container.config.provided.tests.database.name or "tests.db"
+    )
     return tmp_path / tests_database_name
 
 

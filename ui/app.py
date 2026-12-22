@@ -1,5 +1,4 @@
 from dependency_injector.wiring import Provide, inject
-from textual import layout
 from textual.app import App as BaseApp, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.reactive import Reactive, reactive

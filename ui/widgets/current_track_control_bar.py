@@ -1,6 +1,6 @@
 from dependency_injector.wiring import Provide, inject
 from textual.app import ComposeResult
-from textual.containers import Center, Container, Horizontal, Vertical
+from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
@@ -8,11 +8,10 @@ from core.di_container import DiContainer
 from core.player import Player
 from di.actions_container import ActionsContainer
 from models.track import Track
+from ui.components.buttons.follow_user_button import FollowUserButton
+from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.repeat_button import RepeatButton
 from ui.components.buttons.shuffle_button import ShuffleButton
-from ui.components.buttons.like_track_button import LikeTrackButton
-from ui.components.buttons.follow_user_button import FollowUserButton
-
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
 from ui.widgets.components.music_player.buttons import (

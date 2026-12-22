@@ -67,16 +67,14 @@ class VolumeSlider(Widget):
 
     def compose(self) -> ComposeResult:
         with Horizontal(
-            id='volume-slider-static-container',
+            id="volume-slider-static-container",
         ):
             yield Static(
                 id="volume-slider-label",
                 content="VOLUME:",
             )
 
-            yield VolumeStatic(
-                id="volume-slider-value"
-            ).data_bind(
+            yield VolumeStatic(id="volume-slider-value").data_bind(
                 volume=VolumeSlider.volume,
             )
 
@@ -90,7 +88,6 @@ class VolumeSlider(Widget):
         ).data_bind(
             volume=VolumeSlider.volume,
         )
-
 
     async def on_mount(self) -> None:
         volume_setting = await self.setting_repository.get_one(
