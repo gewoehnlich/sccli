@@ -2,7 +2,7 @@ import asyncio
 import sys
 
 from core.di_container import DiContainer
-from exceptions.config.config_error import ConfigError
+from exceptions.config import ConfigError
 from ui.app import App
 
 

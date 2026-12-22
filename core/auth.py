@@ -9,8 +9,10 @@ from typing import Any
 from core.http_client import HttpClient
 from core.request import Request
 from core.server import Server
-from exceptions.auth.authorization_denied_error import AuthorizationDeniedError
-from exceptions.auth.state_mismatch_error import StateMismatchError
+from exceptions.auth import (
+    AuthorizationDeniedError,
+    StateMismatchError,
+)
 from exceptions.soundcloud_errors import InvalidGrantError
 from models.account import Account
 from repositories.account_repository import AccountRepository

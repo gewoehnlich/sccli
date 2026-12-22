@@ -6,22 +6,12 @@ from pydantic import ValidationError
 
 from config.server import ServerConfig
 from core.config_loader import ConfigLoader
-from exceptions.config.server.redirect_uri_has_fragment_error import (
+from exceptions.server_config import (
     RedirectUriHasFragmentError,
-)
-from exceptions.config.server.redirect_uri_has_query_error import (
     RedirectUriHasQueryError,
-)
-from exceptions.config.server.redirect_uri_invalid_host_error import (
     RedirectUriInvalidHostError,
-)
-from exceptions.config.server.redirect_uri_no_callback_path_error import (
     RedirectUriNoCallbackPathError,
-)
-from exceptions.config.server.redirect_uri_no_port_error import (
     RedirectUriNoPortError,
-)
-from exceptions.config.server.redirect_uri_not_http_error import (
     RedirectUriNotHttpError,
 )
 
