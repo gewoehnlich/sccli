@@ -6,8 +6,14 @@ from sqlalchemy.orm import DeclarativeBase
 
 class Model(DeclarativeBase):
     @classmethod
-    def primary_key(cls) -> str:
-        return cls.__mapper__.primary_key[0].name
+    def primary_key_name(cls) -> str:
+        mapper = inspect(cls)
+        column = mapper.primary_key[0]
+        return mapper.get_property_by_column(column).key
+
+    @property
+    def primary_key(self) -> Any:
+        return getattr(self, self.primary_key_name())
 
     @classmethod
     def columns(cls) -> list[str]:

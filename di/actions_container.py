@@ -43,6 +43,7 @@ class ActionsContainer(containers.DeclarativeContainer):
             http_client=http_client,
             user_repository=repositories.user,
             track_repository=repositories.track,
+            logger=logger,
         )
     )
 

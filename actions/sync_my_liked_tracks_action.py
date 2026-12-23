@@ -1,15 +1,20 @@
-from collections.abc import AsyncGenerator, Sequence
+import asyncio
+from collections.abc import Sequence
 from typing import Any
 
 from core.action import Action
 from core.auth import Auth
 from core.http_client import HttpClient
+from core.logger import Logger
 from core.request import Request
+from core.response import Response
 from core.types import ShellOutputMethod
 from models.track import Track
 from models.user import User
 from repositories.track_repository import TrackRepository
 from repositories.user_repository import UserRepository
+
+type Batch = tuple[Sequence[User], Sequence[Track]]
 
 
 class SyncMyLikedTracksAction(Action):
@@ -19,67 +24,129 @@ class SyncMyLikedTracksAction(Action):
         track_repository: TrackRepository,
         user_repository: UserRepository,
         http_client: HttpClient,
+        logger: Logger,
     ) -> None:
         self.auth: Auth = auth
         self.track_repository: TrackRepository = track_repository
         self.user_repository: UserRepository = user_repository
         self.http_client: HttpClient = http_client
+        self.logger: Logger = logger
 
     async def run(self, output: ShellOutputMethod | None = None) -> None:
-        existing_users: Sequence[User] = await self.user_repository.get()
-        existing_tracks: Sequence[Track] = await self.track_repository.get()
+        self.logger.info(f"Started {self.__class__.__name__}")
 
-        fetched_users: dict[int, User] = {}
-        fetched_tracks: dict[int, Track] = {}
+        async with asyncio.TaskGroup() as tg:
+            fetch_database_users_task: asyncio.Task[Sequence[User]] = (
+                tg.create_task(self.user_repository.get())
+            )
+            fetch_database_tracks_task: asyncio.Task[Sequence[Track]] = (
+                tg.create_task(self.track_repository.get())
+            )
+            fetch_first_api_tracks_batch_task: asyncio.Task[Response] = (
+                tg.create_task(
+                    self.http_client.send(
+                        request=Request(
+                            method=Request.METHODS.GET,
+                            url=Request.URLS.API + "/me/likes/tracks",
+                            data={
+                                "limit": 200,
+                                "access": "playable",
+                                "linked_partitioning": True,
+                            },
+                            access_token=await self.auth.get_access_token(),
+                        ),
+                    ),
+                )
+            )
 
-        async for item in self._fetch():
-            user: User = User.from_api(data=item["user"])
-            track: Track = Track.from_api(data=item, user_id=user.id)
+        queue: asyncio.Queue[Batch | None] = asyncio.Queue(maxsize=2)
 
-            fetched_users[user.id] = user
-            fetched_tracks[track.id] = track
+        async with asyncio.TaskGroup() as tg:
+            tg.create_task(
+                self._fetch_api_data(
+                    batch=fetch_first_api_tracks_batch_task.result().json(),
+                    queue=queue,
+                )
+            )
+            data: asyncio.Task[tuple[dict[int, User], dict[int, Track]]] = (
+                tg.create_task(self._store_data_in_database(queue))
+            )
 
-        await self.user_repository.store_many(
-            models=list(fetched_users.values()),
+        database_users_before_sync: Sequence[User] = (
+            fetch_database_users_task.result()
+        )
+        database_tracks_before_sync: Sequence[Track] = (
+            fetch_database_tracks_task.result()
         )
 
-        await self.track_repository.store_many(
-            models=list(fetched_tracks.values()),
-        )
+        api_users, api_tracks = data.result()
 
-        for track in existing_tracks:
-            if not fetched_tracks.get(track.id):
+        for track in database_tracks_before_sync:
+            if not api_tracks.get(track.id):
                 await self.track_repository.delete(track)
 
-        for user in existing_users:
-            if not fetched_users.get(user.id):
+        for user in database_users_before_sync:
+            if not api_users.get(user.id):
                 await self.user_repository.delete(user)
 
+        self.logger.info(f"Finished {self.__class__.__name__}")
+
         if output:
-            output(f"Synced {len(fetched_tracks)} liked tracks!")
+            output(f"Synced {len(api_tracks)} liked tracks!")
 
-    async def _fetch(self) -> AsyncGenerator[dict[str, Any]]:
-        url: str | None = Request.URLS.API + "/me/likes/tracks"
-        data: dict[str, Any] | None = {
-            "limit": 200,
-            "access": "playable",
-            "linked_partitioning": True,
-        }
+    async def _fetch_api_data(
+        self,
+        batch: dict[str, Any],
+        queue: asyncio.Queue[Batch | None],
+    ) -> None:
+        while True:
+            users: Sequence[User] = []
+            tracks: Sequence[Track] = []
 
-        while url:
-            response: dict[str, Any] = (
+            for item in batch.get("collection", []):
+                user: User = User.from_api(data=item["user"])
+                users.append(user)
+
+                track: Track = Track.from_api(data=item, user_id=user.id)
+                tracks.append(track)
+
+            await queue.put((users, tracks))
+
+            next_href: str | None = batch.get("next_href")
+
+            if not next_href:
+                break
+
+            batch = (
                 await self.http_client.send(
                     request=Request(
                         method=Request.METHODS.GET,
-                        url=url,
-                        data=data,
+                        url=next_href,
                         access_token=await self.auth.get_access_token(),
                     ),
                 )
             ).json()
 
-            for item in response.get("collection", []):
-                yield item
+        await queue.put(None)
 
-            url = response.get("next_href")
-            data = None
+    async def _store_data_in_database(
+        self,
+        queue: asyncio.Queue[Batch | None],
+    ) -> tuple[dict[int, User], dict[int, Track]]:
+        api_users: dict[int, User] = {}
+        api_tracks: dict[int, Track] = {}
+
+        while (batch := await queue.get()) is not None:
+            users, tracks = batch
+
+            async with asyncio.TaskGroup() as tg:
+                tg.create_task(self.user_repository.store_many(models=users))
+                tg.create_task(self.track_repository.store_many(models=tracks))
+
+            for user in users:
+                api_users[user.id] = user
+
+            for track in tracks:
+                api_tracks[track.id] = track
+
+        return api_users, api_tracks

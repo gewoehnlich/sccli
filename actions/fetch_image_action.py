@@ -29,18 +29,13 @@ class FetchImageAction(Action):
             method=Request.METHODS.GET,
             url=url,
             access_token=await self.auth.get_access_token(),
-            headers={
-                "Content-Type": "image/jpeg",
-            },
+            headers={"Content-Type": "image/jpeg"},
         )
 
         data: bytes = (await self.http_client.send(request=request)).body
 
         await self.image_repository.store(
-            model=Image(
-                url=url,
-                data=data,
-            ),
+            model=Image(url=url, data=data),
         )
 
         return data
