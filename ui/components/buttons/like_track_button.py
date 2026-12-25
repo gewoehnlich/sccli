@@ -20,5 +20,4 @@ class LikeTrackButton(MusicPlayerButton):
         self.set_class(is_liked, "-success")
 
 
-class LikeTrackButtonPressed(Message):
-    ...
+class LikeTrackButtonPressed(Message): ...

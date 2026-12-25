@@ -45,10 +45,10 @@ class HttpClient:
 
         self._logger.error(
             message=(
-                "HttpClient error: \n" +
-                f"   status - {str(raw.status)},\n" +
-                f"   headers - {str(raw.headers)},\n" +
-                f"   body - {str(raw.body)}"
+                "HttpClient error: \n"
+                + f"   status - {raw.status!s},\n"
+                + f"   headers - {raw.headers!s},\n"
+                + f"   body - {raw.body!s}"
             ),
         )
 

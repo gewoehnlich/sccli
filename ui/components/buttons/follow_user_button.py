@@ -23,5 +23,4 @@ class FollowUserButton(MusicPlayerButton):
         self.set_class(is_following, "-success")
 
 
-class FollowUserButtonPressed(Message):
-    ...
+class FollowUserButtonPressed(Message): ...

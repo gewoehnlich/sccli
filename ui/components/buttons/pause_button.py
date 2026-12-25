@@ -15,5 +15,4 @@ class PauseButton(MusicPlayerButton):
         self.post_message(PauseButtonPressed())
 
 
-class PauseButtonPressed(Message):
-    ...
+class PauseButtonPressed(Message): ...

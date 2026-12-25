@@ -21,5 +21,4 @@ class ShuffleButton(MusicPlayerButton):
         self.set_class(is_shuffled, "-success")
 
 
-class ShuffleButtonPressed(Message):
-    ...
+class ShuffleButtonPressed(Message): ...

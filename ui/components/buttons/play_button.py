@@ -15,5 +15,4 @@ class PlayButton(MusicPlayerButton):
         self.post_message(PlayButtonPressed())
 
 
-class PlayButtonPressed(Message):
-    ...
+class PlayButtonPressed(Message): ...

@@ -13,12 +13,12 @@ from models.track import Track
 from repositories.setting_repository import SettingRepository
 from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.buttons.like_track_button import LikeTrackButton
-from ui.components.buttons.repeat_button import RepeatButton
-from ui.components.buttons.shuffle_button import ShuffleButton
 from ui.components.buttons.next_track_button import NextTrackButton
 from ui.components.buttons.pause_button import PauseButton
 from ui.components.buttons.play_button import PlayButton
 from ui.components.buttons.previous_track_button import PreviousTrackButton
+from ui.components.buttons.repeat_button import RepeatButton
+from ui.components.buttons.shuffle_button import ShuffleButton
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
 from ui.widgets.components.music_player.image import Image
@@ -158,7 +158,6 @@ class MusicPlayerControlBar(Widget):
                 yield LikeTrackButton().data_bind(
                     is_liked=self.__class__.is_liked,
                 )
-
                 yield FollowUserButton().data_bind(
                     is_following=self.__class__.is_following,
                 )
@@ -169,16 +168,16 @@ class MusicPlayerControlBar(Widget):
         self.register_player_events()
 
         stored_is_shuffled: Setting | None
-        if (stored_is_shuffled := await self.settings_repository.get_one(
+        if stored_is_shuffled := await self.settings_repository.get_one(
             primary_key="is_shuffled",
-        )):
-            self.is_shuffled = stored_is_shuffled.value == '1'
+        ):
+            self.is_shuffled = stored_is_shuffled.value == "1"
 
         stored_is_repeated: Setting | None
-        if (stored_is_repeated := await self.settings_repository.get_one(
+        if stored_is_repeated := await self.settings_repository.get_one(
             primary_key="is_repeated",
-        )):
-            self.is_repeated = stored_is_repeated.value == '1'
+        ):
+            self.is_repeated = stored_is_repeated.value == "1"
 
     def watch_is_playing(self) -> None:
         if self.is_playing:

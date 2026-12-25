@@ -21,5 +21,4 @@ class RepeatButton(MusicPlayerButton):
         self.set_class(is_repeated, "-success")
 
 
-class RepeatButtonPressed(Message):
-    ...
+class RepeatButtonPressed(Message): ...

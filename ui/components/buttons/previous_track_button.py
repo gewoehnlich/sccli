@@ -15,5 +15,4 @@ class PreviousTrackButton(MusicPlayerButton):
         self.post_message(PreviousTrackButtonPressed())
 
 
-class PreviousTrackButtonPressed(Message):
-    ...
+class PreviousTrackButtonPressed(Message): ...
