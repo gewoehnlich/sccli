@@ -7,17 +7,6 @@ from ui.events.follow_user_button_pressed import FollowUserButtonPressed
 
 
 class FollowUserButton(MusicPlayerButton):
-    DEFAULT_CSS = """
-        FollowUserButton {
-            color: $text;
-        }
-
-        FollowUserButton.-active {
-            color: $success;
-            background: $surface;
-        }
-    """
-
     is_following: Reactive[bool] = reactive(False)
 
     def __init__(self, **kwargs: Any) -> None:
@@ -29,4 +18,4 @@ class FollowUserButton(MusicPlayerButton):
         self.post_message(FollowUserButtonPressed())
 
     def watch_is_following(self, is_following: bool) -> None:
-        self.set_class(is_following, "-active")
+        self.set_class(is_following, "-success")

@@ -10,7 +10,7 @@ from models.track import Track
 from repositories.track_repository import TrackRepository
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_selected import TrackSelected
-from ui.widgets.current_track_control_bar import CurrentTrackControlBar
+from ui.widgets.music_player_control_bar import MusicPlayerControlBar
 from ui.widgets.music_player import MusicPlayer
 from ui.widgets.shell import Shell
 from ui.widgets.track_list import TrackList
@@ -82,7 +82,7 @@ class App(BaseApp[None]):
                 playlist=App.playlist,
             )
 
-        yield CurrentTrackControlBar().data_bind(
+        yield MusicPlayerControlBar().data_bind(
             playlist=App.playlist,
             current_track=App.current_track,
         )

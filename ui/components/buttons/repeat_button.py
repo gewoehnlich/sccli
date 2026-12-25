@@ -7,17 +7,6 @@ from ui.events.repeat_button_pressed import RepeatButtonPressed
 
 
 class RepeatButton(MusicPlayerButton):
-    DEFAULT_CSS = """
-        RepeatButton {
-            color: $text;
-        }
-
-        RepeatButton.-active {
-            color: $success;
-            background: $surface;
-        }
-    """
-
     is_repeated: Reactive[bool] = reactive(False)
 
     def __init__(self, **kwargs: Any) -> None:
@@ -29,4 +18,4 @@ class RepeatButton(MusicPlayerButton):
         self.post_message(RepeatButtonPressed())
 
     def watch_is_repeated(self, is_repeated: bool) -> None:
-        self.set_class(is_repeated, "-active")
+        self.set_class(is_repeated, "-success")

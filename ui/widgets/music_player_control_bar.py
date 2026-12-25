@@ -5,9 +5,12 @@ from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
 from core.di_container import DiContainer
+from core.logger import Logger
 from core.player import Player
 from di.actions_container import ActionsContainer
+from models.setting import Setting
 from models.track import Track
+from repositories.setting_repository import SettingRepository
 from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.repeat_button import RepeatButton
@@ -26,30 +29,30 @@ from ui.widgets.components.music_player.volume_slider import VolumeSlider
 from values.playlist import Playlist
 
 
-class CurrentTrackControlBar(Widget):
+class MusicPlayerControlBar(Widget):
     DEFAULT_CSS = """
-        CurrentTrackControlBar {
+        MusicPlayerControlBar {
             width: 100%;
             height: 3;
             margin-top: 1;
             margin-bottom: 1;
         }
 
-        #CurrentTrackControlBarContainer {
+        #MusicPlayerControlBarContainer {
             layout: horizontal;
             width: 100%;
             height: auto;
             align_vertical: middle;
         }
 
-        #CurrentTrackControlBarContainer > * {
+        #MusicPlayerControlBarContainer > * {
             width: auto;
             height: auto;
             padding: 0;
             margin: 0 1 0 0;
         }
 
-        #CurrentTrackControlBarContainer > TrackProgressBarComponent {
+        #MusicPlayerControlBarContainer > TrackProgressBarComponent {
             width: 1fr;
         }
 
@@ -94,8 +97,8 @@ class CurrentTrackControlBar(Widget):
     current_track: Reactive[Track | None] = reactive(None)
 
     is_playing: Reactive[bool] = reactive(False)
-    is_shuffled: Reactive[bool] = reactive(False)
-    is_repeated: Reactive[bool] = reactive(False)
+    is_shuffled: Reactive[bool] = reactive(False, init=False)
+    is_repeated: Reactive[bool] = reactive(False, init=False)
     is_liked: Reactive[bool] = reactive(False)
     is_following: Reactive[bool] = reactive(False)
 
@@ -107,14 +110,20 @@ class CurrentTrackControlBar(Widget):
         self,
         player: Player = Provide[DiContainer.player],
         actions: ActionsContainer = Provide[DiContainer.actions],
+        settings_repository: SettingRepository = Provide[
+            DiContainer.repositories().setting
+        ],
+        logger: Logger = Provide[DiContainer.logger],
     ) -> None:
         self.player: Player = player
         self.actions: ActionsContainer = actions
+        self.settings_repository: SettingRepository = settings_repository
+        self.logger: Logger = logger
 
         super().__init__()
 
     def compose(self) -> ComposeResult:
-        with Horizontal(id="CurrentTrackControlBarContainer"):
+        with Horizontal(id="MusicPlayerControlBarContainer"):
             yield MusicPlayerButtonsComponent().data_bind(
                 is_playing=self.__class__.is_playing,
             )
@@ -152,10 +161,22 @@ class CurrentTrackControlBar(Widget):
                     is_following=self.__class__.is_following,
                 )
 
-    def on_mount(self) -> None:
+    async def on_mount(self) -> None:
         self.set_interval(1, self.update_current_track_info)
 
         self.register_player_events()
+
+        stored_is_shuffled: Setting | None
+        if (stored_is_shuffled := await self.settings_repository.get_one(
+            primary_key="is_shuffled",
+        )):
+            self.is_shuffled = stored_is_shuffled.value == '1'
+
+        stored_is_repeated: Setting | None
+        if (stored_is_repeated := await self.settings_repository.get_one(
+            primary_key="is_repeated",
+        )):
+            self.is_repeated = stored_is_repeated.value == '1'
 
     def update_current_track_info(self) -> None:
         self.current_track_playtime = self.player.get_current_track_playtime()
@@ -222,4 +243,29 @@ class CurrentTrackControlBar(Widget):
             image.show_default()
             return
 
+        self.is_liked = track.liked_at is not None
+        self.is_following = False # temp
+
         await image.load_artwork(track.artwork_url_large)
+
+    async def watch_is_shuffled(self, is_shuffled: bool) -> None:
+        await self.settings_repository.store(
+            model=Setting(name="is_shuffled", value=is_shuffled)
+        )
+
+    async def watch_is_repeated(self, is_repeated: bool) -> None:
+        await self.settings_repository.store(
+            model=Setting(name="is_repeated", value=is_repeated)
+        )
+
+    async def on_shuffle_button_pressed(self) -> None:
+        self.is_shuffled = not self.is_shuffled
+
+    async def on_repeat_button_pressed(self) -> None:
+        self.is_repeated = not self.is_repeated
+
+    async def on_like_track_button_pressed(self) -> None:
+        self.is_liked = not self.is_liked
+
+    async def on_follow_user_button_pressed(self) -> None:
+        self.is_following = not self.is_following

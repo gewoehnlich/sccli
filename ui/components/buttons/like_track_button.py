@@ -7,17 +7,6 @@ from ui.events.like_track_button_pressed import LikeTrackButtonPressed
 
 
 class LikeTrackButton(MusicPlayerButton):
-    DEFAULT_CSS = """
-        LikeButton {
-            color: $text;
-        }
-
-        LikeButton.-active {
-            color: $success;
-            background: $surface;
-        }
-    """
-
     is_liked: Reactive[bool] = reactive(False)
 
     def __init__(self, **kwargs: Any) -> None:
@@ -29,4 +18,4 @@ class LikeTrackButton(MusicPlayerButton):
         self.post_message(LikeTrackButtonPressed())
 
     def watch_is_liked(self, is_liked: bool) -> None:
-        self.set_class(is_liked, "-active")
+        self.set_class(is_liked, "-success")
