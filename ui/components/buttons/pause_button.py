@@ -1,7 +1,8 @@
 from typing import Any
 
+from textual.message import Message
+
 from ui.components.buttons.music_player_button import MusicPlayerButton
-from ui.events.pause_button_pressed import PauseButtonPressed
 
 
 class PauseButton(MusicPlayerButton):
@@ -12,3 +13,7 @@ class PauseButton(MusicPlayerButton):
 
     def on_button_pressed(self) -> None:
         self.post_message(PauseButtonPressed())
+
+
+class PauseButtonPressed(Message):
+    ...

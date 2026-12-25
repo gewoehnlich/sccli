@@ -15,11 +15,12 @@ from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.repeat_button import RepeatButton
 from ui.components.buttons.shuffle_button import ShuffleButton
+from ui.components.buttons.next_track_button import NextTrackButton
+from ui.components.buttons.pause_button import PauseButton
+from ui.components.buttons.play_button import PlayButton
+from ui.components.buttons.previous_track_button import PreviousTrackButton
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
-from ui.widgets.components.music_player.buttons import (
-    MusicPlayerButtonsComponent,
-)
 from ui.widgets.components.music_player.image import Image
 from ui.widgets.components.music_player.track_metadata import TrackMetadata
 from ui.widgets.components.music_player.track_progress_bar import (
@@ -34,44 +35,49 @@ class MusicPlayerControlBar(Widget):
         MusicPlayerControlBar {
             width: 100%;
             height: 3;
-            margin-top: 1;
             margin-bottom: 1;
         }
 
-        #MusicPlayerControlBarContainer {
+        #music-player-control-bar-container {
             layout: horizontal;
             width: 100%;
             height: auto;
             align_vertical: middle;
+
+            & > * {
+                width: auto;
+                height: auto;
+                padding: 0;
+                margin: 0 2 0 0;
+            }
+
+            & > *:last-child {
+                margin: 0 0 0 0;
+            }
         }
 
-        #MusicPlayerControlBarContainer > * {
+        #playback-control-buttons {
+            layout: horizontal;
             width: auto;
             height: auto;
-            padding: 0;
-            margin: 0 1 0 0;
         }
 
-        #MusicPlayerControlBarContainer > TrackProgressBarComponent {
+        #volume-container {
+            width: auto;
+            height: auto;
+
+            & > VolumeSlider {
+                width: auto;
+                height: auto;
+                padding: 1 0 0 0;
+            }
+        }
+
+        #current-track-panel {
             width: 1fr;
-        }
-
-        #volume {
-            width: auto;
-            height: auto;
-        }
-
-        #volume > VolumeSlider {
-            width: auto;
-            height: auto;
-            padding: 1 0 0 0;
-        }
-
-        #track-something {
-            width: 1fr;
             height: auto;
 
-            & > #test {
+            & > #current-track-info {
                 height: auto;
 
                 & > TrackMetadata {
@@ -80,17 +86,12 @@ class MusicPlayerControlBar(Widget):
             }
         }
 
-        #track-something > Image {
+        #current-track-image {
             width: 8;
             height: 3;
             margin: 0;
             padding: 0 1 0 0;
         }
-
-        #shuffle-repeat {
-            layout: horizontal;
-        }
-
     """
 
     playlist: Reactive[Playlist] = reactive(Playlist(tracks=()))
@@ -123,36 +124,37 @@ class MusicPlayerControlBar(Widget):
         super().__init__()
 
     def compose(self) -> ComposeResult:
-        with Horizontal(id="MusicPlayerControlBarContainer"):
-            yield MusicPlayerButtonsComponent().data_bind(
-                is_playing=self.__class__.is_playing,
-            )
+        with Horizontal(id="music-player-control-bar-container"):
+            with Horizontal(id="playback-control-buttons"):
+                yield PreviousTrackButton()
+                yield PlayButton()
+                yield PauseButton()
+                yield NextTrackButton()
 
-            with Horizontal(id="track-something"):
-                yield Image()
+            with Horizontal(id="additional-control-buttons"):
+                yield ShuffleButton().data_bind(
+                    is_shuffled=self.__class__.is_shuffled,
+                )
+                yield RepeatButton().data_bind(
+                    is_repeated=self.__class__.is_repeated,
+                )
 
-                with Vertical(id="test"):
+            with Horizontal(id="current-track-panel"):
+                yield Image(id="current-track-image")
+
+                with Vertical(id="current-track-info"):
                     yield TrackMetadata().data_bind(
                         current_track=self.__class__.current_track,
                     )
-
                     yield TrackProgressBarComponent().data_bind(
                         current_track_playtime=self.__class__.current_track_playtime,
                         current_track_duration=self.__class__.current_track_duration,
                     )
 
-            with Container(id="volume"):
+            with Container(id="volume-container"):
                 yield VolumeSlider()
 
-            with Container(id="shuffle-repeat"):
-                yield ShuffleButton().data_bind(
-                    is_shuffled=self.__class__.is_shuffled,
-                )
-
-                yield RepeatButton().data_bind(
-                    is_repeated=self.__class__.is_repeated,
-                )
-
+            with Horizontal(id="current-track-actions"):
                 yield LikeTrackButton().data_bind(
                     is_liked=self.__class__.is_liked,
                 )
@@ -177,6 +179,14 @@ class MusicPlayerControlBar(Widget):
             primary_key="is_repeated",
         )):
             self.is_repeated = stored_is_repeated.value == '1'
+
+    def watch_is_playing(self) -> None:
+        if self.is_playing:
+            self.query_one(PlayButton).display = "none"
+            self.query_one(PauseButton).display = "block"
+        else:
+            self.query_one(PlayButton).display = "block"
+            self.query_one(PauseButton).display = "none"
 
     def update_current_track_info(self) -> None:
         self.current_track_playtime = self.player.get_current_track_playtime()
@@ -237,14 +247,17 @@ class MusicPlayerControlBar(Widget):
         )
 
     async def watch_current_track(self, track: Track | None) -> None:
-        image = self.query_one(Image)
+        image: Image = self.query_one(
+            selector="#current-track-image",
+            expect_type=Image,
+        )
 
         if track is None:
             image.show_default()
             return
 
         self.is_liked = track.liked_at is not None
-        self.is_following = False # temp
+        # self.is_following = False # temp
 
         await image.load_artwork(track.artwork_url_large)
 

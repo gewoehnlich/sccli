@@ -1,5 +1,6 @@
 import aiohttp
 
+from core.logger import Logger
 from core.request import Request
 from core.response import Response
 from exceptions.soundcloud_errors import *
@@ -8,9 +9,14 @@ from exceptions.soundcloud_errors import *
 class HttpClient:
     TIMEOUT = aiohttp.ClientTimeout(total=10)
 
-    def __init__(self, proxy_endpoint: str | None = None) -> None:
+    def __init__(
+        self,
+        logger: Logger,
+        proxy_endpoint: str | None = None,
+    ) -> None:
         self._proxy: str | None = proxy_endpoint
         self._session: aiohttp.ClientSession | None = None
+        self._logger: Logger = logger
 
     async def send(self, request: Request) -> Response:
         try:
@@ -36,6 +42,15 @@ class HttpClient:
 
         if raw.status < 400:
             return raw
+
+        self._logger.error(
+            message=(
+                "HttpClient error: \n" +
+                f"   status - {str(raw.status)},\n" +
+                f"   headers - {str(raw.headers)},\n" +
+                f"   body - {str(raw.body)}"
+            ),
+        )
 
         try:
             body = raw.json()

@@ -1,4 +1,5 @@
 from io import BytesIO
+from typing import Any
 
 from dependency_injector.wiring import Provide, inject
 from PIL import Image as PILImage
@@ -19,6 +20,7 @@ class Image(Widget):
             height: 100%;
         }
     """
+
     DEFAULT_IMAGE: str = "dist/image.jpg"
 
     image: Reactive[ImageFile | None] = reactive(None)
@@ -29,10 +31,11 @@ class Image(Widget):
         fetch_image_action: FetchImageAction = Provide[
             DiContainer.actions().fetch_image
         ],
+        **kwargs: Any,
     ) -> None:
         self.fetch_image_action: FetchImageAction = fetch_image_action
 
-        super().__init__()
+        super().__init__(**kwargs)
 
     def compose(self) -> ComposeResult:
         pil_image: ImageFile = PILImage.open(self.DEFAULT_IMAGE)

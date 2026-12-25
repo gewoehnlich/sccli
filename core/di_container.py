@@ -55,6 +55,7 @@ class DiContainer(containers.DeclarativeContainer):
 
     http_client: providers.Singleton[HttpClient] = providers.Singleton(
         HttpClient,
+        logger=logger,
         proxy_endpoint=config.provided.proxy.endpoint,
     )
 

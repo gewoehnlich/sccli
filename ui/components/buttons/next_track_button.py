@@ -1,7 +1,8 @@
 from typing import Any
 
+from textual.message import Message
+
 from ui.components.buttons.music_player_button import MusicPlayerButton
-from ui.events.next_track_button_pressed import NextTrackButtonPressed
 
 
 class NextTrackButton(MusicPlayerButton):
@@ -12,3 +13,7 @@ class NextTrackButton(MusicPlayerButton):
 
     def on_button_pressed(self) -> None:
         self.post_message(NextTrackButtonPressed())
+
+
+class NextTrackButtonPressed(Message):
+    ...

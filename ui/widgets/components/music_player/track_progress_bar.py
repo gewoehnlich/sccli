@@ -13,20 +13,20 @@ class TrackProgressBarComponent(Widget):
             layout: horizontal;
             width: 100%;
             height: auto;
+        }
 
-            & > TrackCurrentTime {
-                width: auto;
-                margin: 0 1 0 0;
-            }
+        TrackCurrentTime {
+            width: auto;
+            margin: 0 1 0 0;
+        }
 
-            & > TrackProgressBar {
-                width: 1fr;
-            }
+        TrackProgressBar {
+            width: 1fr;
+        }
 
-            & > TrackTotalTime {
-                width: auto;
-                margin: 0 0 0 1;
-            }
+        TrackTotalTime {
+            width: auto;
+            margin: 0 0 0 1;
         }
     """
 
