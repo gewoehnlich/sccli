@@ -1,4 +1,5 @@
 from dependency_injector.wiring import Provide, inject
+from textual import events
 from textual.app import ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
@@ -19,6 +20,9 @@ from ui.components.buttons.play_button import PlayButton
 from ui.components.buttons.previous_track_button import PreviousTrackButton
 from ui.components.buttons.repeat_button import RepeatButton
 from ui.components.buttons.shuffle_button import ShuffleButton
+from ui.components.helpers.calculates_terminal_cell_dimensions import (
+    CalculatesTerminalCellDimensions,
+)
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
 from ui.widgets.components.music_player.image import Image
@@ -30,70 +34,10 @@ from ui.widgets.components.music_player.volume_slider import VolumeSlider
 from values.playlist import Playlist
 
 
-class MusicPlayerControlBar(Widget):
-    DEFAULT_CSS = """
-        MusicPlayerControlBar {
-            width: 100%;
-            height: 3;
-            margin-bottom: 1;
-        }
-
-        #music-player-control-bar-container {
-            layout: horizontal;
-            width: 100%;
-            height: auto;
-            align_vertical: middle;
-
-            & > * {
-                width: auto;
-                height: auto;
-                padding: 0;
-                margin: 0 2 0 0;
-            }
-
-            & > *:last-child {
-                margin: 0 0 0 0;
-            }
-        }
-
-        #playback-control-buttons {
-            layout: horizontal;
-            width: auto;
-            height: auto;
-        }
-
-        #volume-container {
-            width: auto;
-            height: auto;
-
-            & > VolumeSlider {
-                width: auto;
-                height: auto;
-                padding: 1 0 0 0;
-            }
-        }
-
-        #current-track-panel {
-            width: 1fr;
-            height: auto;
-
-            & > #current-track-info {
-                height: auto;
-
-                & > TrackMetadata {
-                    padding: 0 0 1 0;
-                }
-            }
-        }
-
-        #current-track-image {
-            width: 8;
-            height: 3;
-            margin: 0;
-            padding: 0 1 0 0;
-        }
-    """
-
+class MusicPlayerControlBar(
+    Widget,
+    CalculatesTerminalCellDimensions,
+):
     playlist: Reactive[Playlist] = reactive(Playlist(tracks=()))
     current_track: Reactive[Track | None] = reactive(None)
 
@@ -154,7 +98,7 @@ class MusicPlayerControlBar(Widget):
             with Container(id="volume-container"):
                 yield VolumeSlider()
 
-            with Horizontal(id="current-track-actions"):
+            with Horizontal(id="current-track-action-buttons"):
                 yield LikeTrackButton().data_bind(
                     is_liked=self.__class__.is_liked,
                 )
@@ -162,7 +106,12 @@ class MusicPlayerControlBar(Widget):
                     is_following=self.__class__.is_following,
                 )
 
+    def on_resize(self, event: events.Resize) -> None:
+        self.css()
+
     async def on_mount(self) -> None:
+        self.css()
+
         self.set_interval(1, self.update_current_track_info)
 
         self.register_player_events()
@@ -178,6 +127,89 @@ class MusicPlayerControlBar(Widget):
             primary_key="is_repeated",
         ):
             self.is_repeated = stored_is_repeated.value == "1"
+
+    def css(self) -> None:
+        ROWS_COUNT: int = 3
+        BUTTON_MIN_WIDTH: int = 6
+        BUTTON_WIDTH: int = 12
+
+        self.styles.width = "100%"
+        self.styles.height = ROWS_COUNT
+        self.styles.margin = (0, 0, 1, 0) # a work-around fix;
+        # Image causes glitches if its height equals or more than parent's height
+
+        main_container = self.query_one(
+            selector="#music-player-control-bar-container",
+            expect_type=Horizontal,
+        )
+        main_container.styles.layout = "horizontal"
+        main_container.styles.width = "100%"
+        main_container.styles.height = "auto"
+        main_container.styles.align_vertical = "middle"
+
+        for child in list(main_container.children)[:-1]:
+            child.styles.margin = (0, 1, 0, 0)
+
+        for selector in (
+            ("#playback-control-buttons"),
+            ("#additional-control-buttons"),
+            ("#current-track-action-buttons"),
+        ):
+            buttons = self.query_one(selector=selector, expect_type=Horizontal)
+            buttons.styles.layout = "horizontal"
+
+            buttons_count: int = sum(1 for child in buttons.children if child.display)
+
+            buttons.styles.width = f"{BUTTON_WIDTH * buttons_count}fr"
+            buttons.styles.min_width = BUTTON_MIN_WIDTH * buttons_count
+            buttons.styles.max_width = BUTTON_WIDTH * buttons_count
+
+        volume_container = self.query_one(
+            selector="#volume-container",
+            expect_type=Container,
+        )
+        volume_container.styles.width = "auto"
+        volume_container.styles.height = "auto"
+
+        volume_slider = volume_container.query_one(VolumeSlider)
+        volume_slider.styles.width = "auto"
+        volume_slider.styles.height = "auto"
+        volume_slider.styles.margin = (ROWS_COUNT - 2, 0, 0, 0)
+
+        current_track_panel = self.query_one(
+            selector="#current-track-panel",
+            expect_type=Horizontal,
+        )
+        current_track_panel.styles.width = "70fr"
+        current_track_panel.styles.min_width = 0
+        current_track_panel.styles.height = "auto"
+
+        current_track_info = current_track_panel.query_one(
+            selector="#current-track-info",
+            expect_type=Vertical,
+        )
+        current_track_info.styles.height = "auto"
+
+        track_metadata = current_track_info.query_one(TrackMetadata)
+        track_metadata.styles.margin = (0, 0, ROWS_COUNT - 2, 0)
+        track_metadata.styles.height = 1
+
+        for button in self.query("MusicPlayerButton"):
+            button.styles.min_width = BUTTON_MIN_WIDTH
+            button.styles.width = f"{BUTTON_WIDTH}fr"
+            button.styles.max_width = BUTTON_WIDTH
+
+        cell_height, cell_width = self.terminal_cell_dimensions()
+
+        current_track_image = self.query_one(
+            selector="#current-track-image",
+            expect_type=Image,
+        )
+        current_track_image.styles.height = ROWS_COUNT
+        current_track_image.styles.width = (
+            round(ROWS_COUNT * cell_height / cell_width)
+        )
+        current_track_image.styles.margin = (0, 1, 0, 0)
 
     def watch_is_playing(self) -> None:
         if self.is_playing:
