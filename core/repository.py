@@ -1,4 +1,3 @@
-import asyncio
 from collections.abc import Awaitable, Callable, Sequence
 from functools import wraps
 from typing import Any, Concatenate
@@ -14,7 +13,6 @@ class Repository[ModelT: Model]:
 
     def __init__(self, database: Database) -> None:
         self._database: Database = database
-        self._write_lock: asyncio.Lock = asyncio.Lock()
 
     @staticmethod
     def _lock[**P, R](
@@ -24,7 +22,7 @@ class Repository[ModelT: Model]:
         async def wrapper(
             self: Repository[Any], *args: P.args, **kwargs: P.kwargs
         ) -> R:
-            async with self._write_lock:
+            async with self._database.write_lock:
                 return await method(self, *args, **kwargs)
 
         return wrapper

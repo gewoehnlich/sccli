@@ -5,7 +5,7 @@ from dependency_injector.wiring import Provide, inject
 from textual import events
 from textual.reactive import Reactive, reactive
 from textual.widgets import DataTable
-from textual.widgets.data_table import Column
+from textual.widgets.data_table import Column, RowKey
 
 from core.di_container import DiContainer
 from core.logger import Logger
@@ -25,6 +25,15 @@ class TrackList(DataTable[None]):
         "created_at": lambda track: track.created_at.split(" ")[0],
     }
 
+    SORT_KEYS: dict[str, Callable[[Any], Any]] = {
+        "username": lambda value: value.lower(),
+        "title": lambda value: value.lower(),
+        "duration": lambda value: tuple(int(part) for part in value.split(":")),
+        "likes": lambda value: value or 0,
+        "plays": lambda value: value or 0,
+        "created_at": lambda value: value,
+    }
+
     g_pressed_before: bool = False
     number: int | None = None
 
@@ -42,6 +51,11 @@ class TrackList(DataTable[None]):
 
         self.logger: Logger = logger
         self.user_repository: UserRepository = user_repository
+
+        self.last_selected_sort_column: str = "created_at"
+        self.last_selected_sort_reverse: bool = True
+
+        self.playlist_indexes: dict[RowKey, int] = {}
 
     def on_resize(self, event: events.Resize) -> None:
         self.css()
@@ -98,11 +112,19 @@ class TrackList(DataTable[None]):
         self.notify_style_update()
 
     def watch_playlist(self) -> None:
-        self.columns = {}
-        self.rows = {}
+        self.clear(columns=True)
 
-        self.add_columns(*self.COLUMNS.keys())
-        self.add_rows(self.formatted_tracks())
+        self.add_columns(
+            *((column_name, column_name) for column_name in self.COLUMNS)
+        )
+
+        row_keys = self.add_rows(self.formatted_tracks())
+
+        self.playlist_indexes = {
+            row_key: index for index, row_key in enumerate(row_keys)
+        }
+
+        self.sort_rows()
 
         self.call_after_refresh(self.css)
 
@@ -111,6 +133,26 @@ class TrackList(DataTable[None]):
             tuple(getter(track) for getter in self.COLUMNS.values())
             for track in self.playlist.tracks
         ]
+
+    def sort_rows(
+        self,
+        column_name: str | None = None,
+        reverse: bool | None = None,
+    ) -> None:
+        if column_name is None:
+            column_name = self.last_selected_sort_column
+
+        if reverse is None:
+            reverse = self.last_selected_sort_reverse
+
+        self.sort(
+            column_name,
+            key=self.SORT_KEYS.get(column_name),
+            reverse=reverse,
+        )
+
+        self.last_selected_sort_column = column_name
+        self.last_selected_sort_reverse = reverse
 
     def on_key(self, event: events.Key) -> None:
         if event.key != "g":
@@ -159,12 +201,29 @@ class TrackList(DataTable[None]):
             case _:
                 return None
 
-    def on_data_table_row_selected(
-        self,
-        event: DataTable.RowSelected,
-    ) -> None:
+    def on_data_table_header_selected(self, event: DataTable.HeaderSelected) -> None:
+        event.stop()
+
+        column_name: str | None = event.column_key.value
+
+        if column_name is None:
+            return
+
+        reverse = (
+            self.last_selected_sort_column == column_name
+            and not self.last_selected_sort_reverse
+        )
+
+        self.sort_rows(column_name=column_name, reverse=reverse)
+
+    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        index = self.playlist_indexes.get(event.row_key)
+
+        if index is None:
+            return
+
         self.post_message(
             message=TrackSelected(
-                index=event.cursor_row,
+                index=index,
             ),
         )

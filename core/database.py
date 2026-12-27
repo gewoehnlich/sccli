@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -22,6 +23,8 @@ class Database:
 
         alembic_config.set_main_option("sqlalchemy.url", migrations_url)
         self._alembic_config: AlembicConfig = alembic_config
+
+        self.write_lock: asyncio.Lock = asyncio.Lock()
 
     def run_migrations(self) -> None:
         command.upgrade(self._alembic_config, "head")
