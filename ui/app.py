@@ -63,10 +63,7 @@ class App(BaseApp[None]):
         self.track_repository: TrackRepository = track_repository
 
     def compose(self) -> ComposeResult:
-        yield Header(
-            show_clock=True,
-            id="header",
-        )
+        yield Header(id="header", show_clock=True)
 
         with Horizontal(id="main"):
             with Vertical(id="left"):

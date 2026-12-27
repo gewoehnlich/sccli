@@ -1,3 +1,4 @@
+import math
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text
@@ -67,7 +68,9 @@ class Track(Model):
 
     @property
     def formatted_duration(self) -> str:
-        minutes, seconds = divmod(self.duration, 60)
+        seconds = math.floor(self.duration / 1000)
+
+        minutes, seconds = divmod(seconds, 60)
 
         return f"{minutes}:{seconds:02d}"
 

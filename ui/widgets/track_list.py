@@ -1,18 +1,30 @@
-from typing import Any
+from collections.abc import Sequence
+from typing import Any, Callable
 
 from dependency_injector.wiring import Provide, inject
 from textual import events
 from textual.reactive import Reactive, reactive
 from textual.widgets import DataTable
+from textual.widgets.data_table import Column
 
 from core.di_container import DiContainer
 from core.logger import Logger
+from models.track import Track
 from repositories.user_repository import UserRepository
 from ui.events.track_selected import TrackSelected
 from values.playlist import Playlist
 
 
 class TrackList(DataTable[None]):
+    COLUMNS: dict[str, Callable[[Track], Any]] = {
+        "username": lambda track: track.user.username,
+        "title": lambda track: track.title,
+        "duration": lambda track: track.formatted_duration,
+        "likes": lambda track: track.favoritings_count,
+        "plays": lambda track: track.playback_count,
+        "created_at": lambda track: track.created_at.split(" ")[0],
+    }
+
     g_pressed_before: bool = False
     number: int | None = None
 
@@ -31,36 +43,76 @@ class TrackList(DataTable[None]):
         self.logger: Logger = logger
         self.user_repository: UserRepository = user_repository
 
+    def on_resize(self, event: events.Resize) -> None:
+        self.css()
+
     def on_mount(self) -> None:
+        self.css()
+
+    def css(self) -> None:
         self.cursor_type = "row"
         self.zebra_stripes = True
+
+        if not self.columns:
+            return
+
+        FLEX_COLUMN_FRACTIONS: dict[str, int] = {"username": 1, "title": 2}
+
+        flex_columns: list[tuple[Column, int]] = []
+        auto_columns: list[Column] = []
+
+        for column in self.columns.values():
+            weight = FLEX_COLUMN_FRACTIONS.get(column.label.plain)
+
+            if weight is not None:
+                flex_columns.append((column, weight))
+            else:
+                auto_columns.append(column)
+
+        for column in auto_columns:
+            column.auto_width = True
+
+        auto_columns_total_width: int = sum(
+            column.get_render_width(self) for column in auto_columns
+        )
+
+        flex_padding: int = len(FLEX_COLUMN_FRACTIONS) * self.cell_padding * len(flex_columns)
+
+        available_width: int = max(
+            0,
+            self.scrollable_content_region.width - auto_columns_total_width - flex_padding,
+        )
+
+        total_weight: int = sum(weight for _, weight in flex_columns)
+
+        remaining_width: int = available_width
+        for column, weight in flex_columns:
+            width: int = available_width * weight // total_weight
+            remaining_width -= width
+
+            column.auto_width = False
+            column.width = width
+
+        self._require_update_dimensions = True
+
+        self.notify_style_update()
 
     def watch_playlist(self) -> None:
         self.columns = {}
         self.rows = {}
 
-        self.add_columns(*("id", "username", "title", "duration"))
+        self.add_columns(*self.COLUMNS.keys())
         self.add_rows(self.formatted_tracks())
 
-    def formatted_tracks(self) -> list[tuple[Any]]:
-        tracks: list[tuple[Any, ...]] = []
+        self.call_after_refresh(self.css)
 
-        for track in self.playlist.tracks:
-            tracks.append(
-                (
-                    track.id,
-                    track.user.username,
-                    track.title,
-                    track.formatted_duration,
-                )
-            )
+    def formatted_tracks(self) -> list[tuple[Any, ...]]:
+        return [
+            tuple(getter(track) for getter in self.COLUMNS.values())
+            for track in self.playlist.tracks
+        ]
 
-        return tracks
-
-    def on_key(
-        self,
-        event: events.Key,
-    ) -> None:
+    def on_key(self, event: events.Key) -> None:
         if event.key != "g":
             self.g_pressed_before = False
 
