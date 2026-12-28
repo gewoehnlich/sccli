@@ -10,7 +10,7 @@ from models.track import Track
 from repositories.track_repository import TrackRepository
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_selected import TrackSelected
-from ui.widgets.music_player import MusicPlayer
+from ui.widgets.track_view import TrackView
 from ui.widgets.music_player_control_bar import MusicPlayerControlBar
 from ui.widgets.shell import Shell
 from ui.widgets.track_list import TrackList
@@ -27,10 +27,9 @@ class App(BaseApp[None]):
             padding: 1;
         }
 
-        MusicPlayer {
+        TrackView {
             width: 1fr;
             height: 1fr;
-            align: center middle;
         }
 
         Shell {
@@ -67,9 +66,8 @@ class App(BaseApp[None]):
 
         with Horizontal(id="main"):
             with Vertical(id="left"):
-                yield MusicPlayer().data_bind(
-                    playlist=App.playlist,
-                    current_track=App.current_track,
+                yield TrackView().data_bind(
+                    track=App.current_track,
                 )
                 yield Shell().data_bind(
                     current_track=App.current_track,
@@ -103,7 +101,7 @@ class App(BaseApp[None]):
     async def on_track_selected(self, event: TrackSelected) -> None:
         event.stop()
         track = self.playlist.select(index=event.index)
-        await self.query_one(MusicPlayer).play(track)
+        await self.query_one(MusicPlayerControlBar).play(track)
 
     async def on_current_track_changed(
         self, event: CurrentTrackChanged
