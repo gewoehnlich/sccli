@@ -135,7 +135,7 @@ class MusicPlayerControlBar(
 
         self.styles.width = "100%"
         self.styles.height = ROWS_COUNT
-        self.styles.margin = (0, 0, 1, 0) # a work-around fix;
+        self.styles.margin = (1, 0, 1, 0) # a work-around fix;
         # Image causes glitches if its height equals or more than parent's height
 
         main_container = self.query_one(
