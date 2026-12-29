@@ -23,7 +23,12 @@ class App(BaseApp[None]):
             height: 100%;
         }
 
+        #main {
+            height: 1fr;
+        }
+
         #left {
+            height: 100%;
             padding: 1;
         }
 

@@ -1,3 +1,5 @@
+import math
+
 from dependency_injector.wiring import Provide, inject
 from textual import events
 from textual.app import ComposeResult
@@ -10,8 +12,10 @@ from core.logger import Logger
 from core.player import Player
 from di.actions_container import ActionsContainer
 from models.track import Track
+from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.pause_button import PauseButton
 from ui.components.buttons.play_button import PlayButton
+from ui.components.helpers.calculates_terminal_cell_dimensions import CalculatesTerminalCellDimensions
 from ui.components.statics.track_title import TrackTitle
 from ui.components.statics.track_username import TrackUsername
 from ui.events.current_track_changed import CurrentTrackChanged
@@ -28,60 +32,7 @@ from ui.widgets.components.music_player.volume_slider import VolumeSlider
 from values.playlist import Playlist
 
 
-class TrackView(Widget):
-    DEFAULT_CSS = """
-        TrackView {
-            width: auto;
-            height: auto;
-        }
-
-        #track-view-container {
-            height: 23;
-            width: 100%;
-            margin: 0 0 1 0;
-        }
-
-        #left-side {
-            height: auto;
-            width: 1fr;
-        }
-
-        #left-top-side {
-            height: auto;
-            width: 100%;
-            padding: 0 0 1 0;
-        }
-
-        #right-side {
-            width: 50;
-            height: 23;
-            margin: 0 0 0 2;
-        }
-
-        #playback-control-buttons {
-            width: auto;
-            height: auto;
-            padding: 0 2 0 0;
-        }
-
-        #track-metadata {
-            height: 3;
-            width: 1fr;
-
-            & > TrackTitle {
-                height: auto;
-                width: auto;
-                padding: 0 0 1 0;
-            }
-
-            & > TrackUsername {
-                height: 1;
-                width: auto;
-                padding: 0;
-            }
-        }
-    """
-
+class TrackView(Widget, CalculatesTerminalCellDimensions):
     track: Reactive[Track | None] = reactive(None)
 
     is_playing: Reactive[bool] = reactive(False)
@@ -91,6 +42,8 @@ class TrackView(Widget):
 
     title: Reactive[str | None] = reactive("")
     username: Reactive[str | None] = reactive("")
+
+    is_liked: Reactive[bool] = reactive(False)
 
     @inject
     def __init__(
@@ -121,10 +74,16 @@ class TrackView(Widget):
                             username=self.__class__.username,
                         )
 
-                yield TrackProgressBarComponent().data_bind(
-                    current_track_playtime=self.__class__.current_track_playtime,
-                    current_track_duration=self.__class__.current_track_duration,
-                )
+                with Container(id="left-middle-side"):
+                    yield TrackProgressBarComponent().data_bind(
+                        current_track_playtime=self.__class__.current_track_playtime,
+                        current_track_duration=self.__class__.current_track_duration,
+                    )
+
+                with Horizontal(id="left-bottom-side"):
+                    yield LikeTrackButton().data_bind(
+                        is_liked=self.__class__.is_liked,
+                    )
 
             with Container(id="right-side"):
                 yield Image(id="track-view-image")
@@ -138,7 +97,84 @@ class TrackView(Widget):
         self.set_interval(1, self.update_current_track_info)
 
     def css(self) -> None:
-        ...
+        cell_height, cell_width = self.terminal_cell_dimensions()
+
+        # 500 x 500
+        TRACK_IMAGE_SIDE: int = 500
+
+        track_image_height: int = round(TRACK_IMAGE_SIDE / cell_height)
+        track_image_width: int = round(TRACK_IMAGE_SIDE / cell_width)
+
+        main_container: Horizontal = self.query_one(
+            selector="#track-view-container",
+            expect_type=Horizontal,
+        )
+        main_container.styles.height = track_image_height
+        main_container.styles.margin = (0, 0, 1, 0) # a work-around fix;
+        # Image causes glitches if its height equals or more than parent's height
+
+        left_side: Vertical = self.query_one(
+            selector="#left-side",
+            expect_type=Vertical,
+        )
+        left_side.styles.height = "auto"
+        left_side.styles.width = "1fr"
+
+        for child in left_side.children[:-1]:
+            child.styles.padding = (0, 0, 1, 0)
+
+        left_top_side: Horizontal = self.query_one(
+            selector="#left-top-side",
+            expect_type=Horizontal,
+        )
+        left_top_side.styles.height = "auto"
+        left_top_side.styles.width = "100%"
+
+        left_middle_side = self.query_one(
+            selector="#left-middle-side",
+            expect_type=Container,
+        )
+        left_middle_side.styles.height = "auto"
+        left_middle_side.styles.width = "100%"
+
+        right_side = self.query_one(
+            selector="#right-side",
+            expect_type=Container,
+        )
+        right_side.styles.width = track_image_width
+        right_side.styles.height = track_image_height
+        right_side.styles.margin = (0, 0, 0, 2)
+
+        playback_control_buttons = self.query_one(
+            selector="#playback-control-buttons",
+            expect_type=Container,
+        )
+        playback_control_buttons.styles.width = "auto"
+        playback_control_buttons.styles.height = "auto"
+        playback_control_buttons.styles.padding = (0, 2, 0, 0)
+
+        track_metadata = self.query_one(
+            selector="#track-metadata",
+            expect_type=Container,
+        )
+        track_metadata.styles.height = 3
+        track_metadata.styles.width = "1fr"
+
+        track_title = track_metadata.query_one(
+            selector="TrackTitle",
+            expect_type=TrackTitle,
+        )
+        track_title.styles.height = "auto"
+        track_title.styles.width = "auto"
+        track_title.styles.padding = (0, 0, 1, 0)
+
+        track_username = track_metadata.query_one(
+            selector="TrackUsername",
+            expect_type=TrackUsername,
+        )
+        track_username.styles.height = 1
+        track_username.styles.width = "auto"
+        track_username.styles.padding = (0, 0, 0, 0)
 
     def update_current_track_info(self) -> None:
         self.current_track_playtime = self.player.get_current_track_playtime()
@@ -151,7 +187,7 @@ class TrackView(Widget):
             )
         )
 
-        self.current_track = track
+        self.track = track
         self.is_playing = True
         await self.actions.play_track().run(track=track)
 
@@ -191,6 +227,7 @@ class TrackView(Widget):
 
         self.title = track.title
         self.username = track.user.username
+        self.is_liked = track.liked_at is not None
 
         await image.load_artwork(track.artwork_url_large)
 
