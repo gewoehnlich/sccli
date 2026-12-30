@@ -1,10 +1,10 @@
-from pathlib import Path
-from typing import Any, cast
+from __future__ import annotations
+
+from typing import Any, cast, TYPE_CHECKING
 
 import yaml
 
 from core.config import Config
-from core.types import ConfigFileData
 from exceptions.config import (
     CannotReadConfigFileError,
     ConfigFileIsEmptyError,
@@ -15,6 +15,10 @@ from exceptions.config import (
     InvalidYamlConfigError,
     NoPermissionToReadConfigError,
 )
+
+if TYPE_CHECKING:
+    from core.types import ConfigFileData
+    from pathlib import Path
 
 
 class ConfigLoader:

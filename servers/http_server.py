@@ -21,20 +21,22 @@ class HttpServer(Server):
 
     async def start(self) -> None:
         if self._server is not None:
-            raise ServerIsAlreadyRunningError()
+            raise ServerIsAlreadyRunningError
 
         self._result = asyncio.get_running_loop().create_future()
 
         try:
             self._server = await asyncio.start_server(
-                self._handle_callback, self.host, self.port
+                self._handle_callback,
+                self.host,
+                self.port,
             )
         except OSError as e:
             raise PortUnavailableError(port=self.port) from e
 
     async def wait_for_callback(self, timeout: float) -> CallbackResult:
         if self._result is None:
-            raise ServerIsNotStartedError()
+            raise ServerIsNotStartedError
 
         try:
             return await asyncio.wait_for(self._result, timeout)
@@ -74,7 +76,7 @@ class HttpServer(Server):
                             code=params.get("code"),
                             state=params.get("state"),
                             error=params.get("error"),
-                        )
+                        ),
                     )
 
                 status, message = (

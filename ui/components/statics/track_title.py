@@ -21,5 +21,5 @@ class TrackTitle(Static):
         self.post_message(
             message=ViewSelected(
                 view="TrackView",
-            )
+            ),
         )

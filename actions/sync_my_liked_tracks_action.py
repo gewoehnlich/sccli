@@ -1,18 +1,22 @@
+from __future__ import annotations
+
 import asyncio
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from core.action import Action
-from core.auth import Auth
-from core.http_client import HttpClient
-from core.logger import Logger
 from core.request import Request
-from core.response import Response
-from core.types import ShellOutputMethod
 from models.track import Track
 from models.user import User
-from repositories.track_repository import TrackRepository
-from repositories.user_repository import UserRepository
+
+if TYPE_CHECKING:
+    from core.logger import Logger
+    from core.http_client import HttpClient
+    from core.types import ShellOutputMethod
+    from core.response import Response
+    from core.auth import Auth
+    from repositories.user_repository import UserRepository
+    from repositories.track_repository import TrackRepository
 
 type Batch = tuple[Sequence[User], Sequence[Track]]
 
@@ -66,7 +70,7 @@ class SyncMyLikedTracksAction(Action):
                 self._fetch_api_data(
                     batch=fetch_first_api_tracks_batch_task.result().json(),
                     queue=queue,
-                )
+                ),
             )
             data: asyncio.Task[tuple[dict[int, User], dict[int, Track]]] = (
                 tg.create_task(self._store_data_in_database(queue))

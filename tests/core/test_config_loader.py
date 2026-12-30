@@ -16,6 +16,7 @@ from exceptions.config import (
     InvalidYamlConfigError,
     NoPermissionToReadConfigError,
 )
+from typing import Never
 
 
 def test_config_file_not_found(tmp_path: Path) -> None:
@@ -32,7 +33,11 @@ def test_config_file_no_permission(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def raise_permission_error(self: Path, *args: object, **kwargs: object):
+    def raise_permission_error(
+        self: Path,
+        *args: object,
+        **kwargs: object,
+    ) -> Never:
         raise PermissionError(errno.EACCES, "Permission denied", str(self))
 
     monkeypatch.setattr(Path, "open", raise_permission_error)
@@ -45,7 +50,7 @@ def test_config_cannot_read_generic_os_error(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def raise_os_error(self: Path, *args: object, **kwargs: object):
+    def raise_os_error(self: Path, *args: object, **kwargs: object) -> Never:
         raise OSError(errno.EIO, "Input/output error", str(self))
 
     monkeypatch.setattr(Path, "open", raise_os_error)

@@ -1,10 +1,15 @@
+from __future__ import annotations
+
 from core.action import Action
-from core.auth import Auth
-from core.http_client import HttpClient
 from core.request import Request
-from core.types import ShellOutputMethod
-from models.track import Track
-from repositories.track_repository import TrackRepository
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from repositories.track_repository import TrackRepository
+    from models.track import Track
+    from core.types import ShellOutputMethod
+    from core.http_client import HttpClient
+    from core.auth import Auth
 
 
 class RemoveLikedTrackAction(Action):

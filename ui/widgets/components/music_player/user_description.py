@@ -1,9 +1,14 @@
-from textual.app import ComposeResult
+from __future__ import annotations
+
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual.widgets import Static
 
-from models.user import User
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.user import User
+    from textual.app import ComposeResult
 
 
 class UserDescription(Widget):

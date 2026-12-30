@@ -1,18 +1,23 @@
-from collections.abc import Callable
-from typing import Any
+from __future__ import annotations
+
+from typing import Any, TYPE_CHECKING
 
 from dependency_injector.wiring import Provide, inject
-from textual import events
 from textual.reactive import Reactive, reactive
 from textual.widgets import DataTable
-from textual.widgets.data_table import Column, RowKey
 
 from core.di import Di
-from core.logger import Logger
-from models.track import Track
-from repositories.user_repository import UserRepository
 from ui.events.track_selected import TrackSelected
 from values.playlist import Playlist
+from repositories.user_repository import UserRepository
+from core.logger import Logger
+from textual.widgets.data_table import RowKey
+
+if TYPE_CHECKING:
+    from textual.widgets.data_table import Column
+    from textual import events
+    from models.track import Track
+    from collections.abc import Callable
 
 
 class TrackList(DataTable[None]):
@@ -117,7 +122,7 @@ class TrackList(DataTable[None]):
         self.clear(columns=True)
 
         self.add_columns(
-            *((column_name, column_name) for column_name in self.COLUMNS)
+            *((column_name, column_name) for column_name in self.COLUMNS),
         )
 
         row_keys = self.add_rows(self.formatted_tracks())
@@ -185,7 +190,7 @@ class TrackList(DataTable[None]):
                 if not self.g_pressed_before:
                     self.g_pressed_before = True
 
-                    return None
+                    return
 
                 self.move_cursor(row=0)
 
@@ -193,7 +198,7 @@ class TrackList(DataTable[None]):
                 self.move_cursor(
                     row=self.number
                     if self.number is not None
-                    else self.row_count - 1
+                    else self.row_count - 1,
                 )
             case "H":
                 self.move_cursor(column=0)
@@ -201,10 +206,11 @@ class TrackList(DataTable[None]):
                 self.move_cursor(column=len(self.columns) - 1)
 
             case _:
-                return None
+                return
 
     def on_data_table_header_selected(
-        self, event: DataTable.HeaderSelected
+        self,
+        event: DataTable.HeaderSelected,
     ) -> None:
         event.stop()
 

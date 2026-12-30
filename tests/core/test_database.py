@@ -1,7 +1,7 @@
+from __future__ import annotations
+
 import asyncio
-from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 import pytest
 import pytest_asyncio
@@ -11,6 +11,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from databases.sqlite_database import SqliteDatabase
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from collections.abc import AsyncIterator
 
 # makes the file independent of the asyncio_mode setting
 pytestmark = pytest.mark.asyncio
@@ -107,7 +112,8 @@ class Widget(Base):
 
 @asynccontextmanager
 async def open_database(
-    path: Path, config: AlembicConfig
+    path: Path,
+    config: AlembicConfig,
 ) -> AsyncIterator[SqliteDatabase]:
     db = SqliteDatabase(path=path, alembic_config=config)
 
@@ -129,7 +135,8 @@ def db_path(tmp_path: Path) -> Path:
 
 @pytest_asyncio.fixture
 async def database(
-    db_path: Path, alembic_config: AlembicConfig
+    db_path: Path,
+    alembic_config: AlembicConfig,
 ) -> AsyncIterator[SqliteDatabase]:
     async with open_database(db_path, alembic_config) as db:
         yield db
@@ -147,7 +154,7 @@ async def table_names(db: SqliteDatabase) -> set[str]:
     async with db.session() as session:
         rows = (
             await session.execute(
-                text("select name from sqlite_master where type = 'table'")
+                text("select name from sqlite_master where type = 'table'"),
             )
         ).scalars()
 
@@ -203,7 +210,7 @@ async def test_foreign_keys_are_enforced(
     with pytest.raises(IntegrityError):
         async with migrated_database.session() as session:
             await session.execute(
-                text("insert into parts (widget_id) values (999)")
+                text("insert into parts (widget_id) values (999)"),
             )
 
 
@@ -227,7 +234,8 @@ async def test_session_rolls_back_on_error(
             session.add(Widget(name="discarded"))
             await session.flush()  # the row really reaches the database first
 
-            raise RuntimeError("boom")
+            msg = "boom"
+            raise RuntimeError(msg)
 
     assert await count_widgets(migrated_database) == 0
 
@@ -280,7 +288,7 @@ async def test_run_migrations_is_idempotent(
         versions = (
             (
                 await session.execute(
-                    text("select version_num from alembic_version")
+                    text("select version_num from alembic_version"),
                 )
             )
             .scalars()
@@ -291,7 +299,8 @@ async def test_run_migrations_is_idempotent(
 
 
 async def test_failed_migration_propagates(
-    tmp_path: Path, db_path: Path
+    tmp_path: Path,
+    db_path: Path,
 ) -> None:
     broken = make_alembic_config(tmp_path / "broken", BROKEN_REVISION)
 

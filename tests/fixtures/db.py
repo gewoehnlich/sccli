@@ -1,11 +1,15 @@
-from collections.abc import AsyncIterator
-from pathlib import Path
+from __future__ import annotations
 
 import pytest
+from alembic.config import Config as AlembicConfig
 
-from core.database import AlembicConfig
 from core.di import Di
 from databases.sqlite_database import SqliteDatabase
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from collections.abc import AsyncIterator
 
 ENV_PY = """
 from alembic import context

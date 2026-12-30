@@ -1,4 +1,4 @@
-from pathlib import Path
+from __future__ import annotations
 
 import pytest
 import yaml
@@ -14,6 +14,10 @@ from exceptions.server_config import (
     RedirectUriNoPortError,
     RedirectUriNotHttpError,
 )
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 DEFAULT_URI = "http://localhost:16501/callback"
 
@@ -33,7 +37,8 @@ def rejection(
     except Exception as e:
         return e
 
-    raise AssertionError(f"{uri!r} was accepted")
+    msg = f"{uri!r} was accepted"
+    raise AssertionError(msg)
 
 
 def test_default_redirect_uri() -> None:
@@ -224,7 +229,8 @@ def test_loader_surfaces_the_specific_redirect_uri_error(
     tmp_path: Path,
 ) -> None:
     path = write_config(
-        tmp_path, {"redirect_uri": "https://localhost:16501/callback"}
+        tmp_path,
+        {"redirect_uri": "https://localhost:16501/callback"},
     )
 
     with pytest.raises(RedirectUriNotHttpError):

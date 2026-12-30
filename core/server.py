@@ -1,7 +1,12 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-from values.callback_result import CallbackResult
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from values.callback_result import CallbackResult
 
 
 @dataclass(slots=True, kw_only=True, frozen=True)

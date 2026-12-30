@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import asyncio
 import socket
-from collections.abc import AsyncGenerator
 
 import pytest
 
@@ -11,6 +12,10 @@ from exceptions.server_errors import (
     ServerIsNotStartedError,
 )
 from servers.http_server import HttpServer
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncGenerator
 
 # The timeout HttpServer applies while reading a request. Tests that want to see
 # that timeout fire quickly patch asyncio.timeout for exactly this value.
@@ -36,7 +41,7 @@ async def fetch(
     async with asyncio.timeout(FETCH_TIMEOUT):
         reader, writer = await asyncio.open_connection("127.0.0.1", port)
         writer.write(
-            f"{method} {target} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()
+            f"{method} {target} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode(),
         )
         await writer.drain()
 
@@ -60,7 +65,9 @@ async def fetch(
 @pytest.fixture
 async def server() -> AsyncGenerator[HttpServer]:
     http_server = HttpServer(
-        host="127.0.0.1", port=free_port(), path="/callback"
+        host="127.0.0.1",
+        port=free_port(),
+        path="/callback",
     )
     await http_server.start()
 
@@ -72,7 +79,9 @@ async def server() -> AsyncGenerator[HttpServer]:
 
 async def test_wait_before_start_raises_error() -> None:
     http_server = HttpServer(
-        host="127.0.0.1", port=free_port(), path="/callback"
+        host="127.0.0.1",
+        port=free_port(),
+        path="/callback",
     )
 
     with pytest.raises(ServerIsNotStartedError):
@@ -117,7 +126,9 @@ async def test_failed_start_leaves_a_live_future_behind() -> None:
 
 async def test_stop_is_idempotent_and_resets_state() -> None:
     http_server = HttpServer(
-        host="127.0.0.1", port=free_port(), path="/callback"
+        host="127.0.0.1",
+        port=free_port(),
+        path="/callback",
     )
     await http_server.start()
 
@@ -143,7 +154,9 @@ async def test_stop_does_not_resolve_a_pending_wait(server: HttpServer) -> None:
 
 async def test_can_restart_after_stop() -> None:
     http_server = HttpServer(
-        host="127.0.0.1", port=free_port(), path="/callback"
+        host="127.0.0.1",
+        port=free_port(),
+        path="/callback",
     )
 
     await http_server.start()
@@ -291,7 +304,8 @@ async def test_timeout_cancels_the_shared_future(server: HttpServer) -> None:
 
 
 @pytest.mark.parametrize(
-    "target", ["/favicon.ico", "/", "/callback/extra", "/other?code=x"]
+    "target",
+    ["/favicon.ico", "/", "/callback/extra", "/other?code=x"],
 )
 async def test_other_paths_get_404_and_do_not_finish_the_wait(
     server: HttpServer,
@@ -307,7 +321,9 @@ async def test_other_paths_get_404_and_do_not_finish_the_wait(
 
 async def test_non_get_method_gets_404(server: HttpServer) -> None:
     status, _, _ = await fetch(
-        server.port, "/callback?code=a&state=b", method="POST"
+        server.port,
+        "/callback?code=a&state=b",
+        method="POST",
     )
 
     assert status == 404
@@ -365,7 +381,8 @@ async def test_oversized_request_line_is_dropped_and_server_survives(
 
 
 async def test_stalled_connection_does_not_block_others_and_is_dropped(
-    server: HttpServer, monkeypatch: pytest.MonkeyPatch
+    server: HttpServer,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     real_timeout = asyncio.timeout
 
@@ -379,7 +396,7 @@ async def test_stalled_connection_does_not_block_others_and_is_dropped(
 
     reader, writer = await asyncio.open_connection("127.0.0.1", server.port)
     writer.write(
-        b"GET /callback HTTP/1.1\r\n"
+        b"GET /callback HTTP/1.1\r\n",
     )  # the headers are never finished
     await writer.drain()
 

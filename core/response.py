@@ -1,9 +1,13 @@
+from __future__ import annotations
+
 import json
-from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, cast, TYPE_CHECKING
 
 from exceptions.soundcloud_errors import InvalidResponseError
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,13 +23,15 @@ class Response:
         try:
             data: Any = json.loads(self.body)
         except ValueError as e:
+            msg = "SoundCloud returned a non-JSON response"
             raise InvalidResponseError(
-                "SoundCloud returned a non-JSON response"
+                msg,
             ) from e
 
         if not isinstance(data, dict):
+            msg = f"Expected a JSON object, got {type(data).__name__}"
             raise InvalidResponseError(
-                f"Expected a JSON object, got {type(data).__name__}"
+                msg,
             )
 
         return cast("dict[str, Any]", data)

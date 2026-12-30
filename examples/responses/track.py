@@ -1,5 +1,10 @@
-from core.types import PythonFormattedJson
+from __future__ import annotations
+
 from examples.responses.user import SOUNDCLOUD_API_USER_RESPONSE
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.types import PythonFormattedJson
 
 SOUNDCLOUD_API_TRACK_RESPONSE: PythonFormattedJson = {
     "kind": "track",

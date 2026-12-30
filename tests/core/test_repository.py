@@ -1,6 +1,6 @@
-from collections.abc import AsyncGenerator, Sequence
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
+
+from typing import Any, TYPE_CHECKING
 
 import pytest
 from alembic.config import Config as AlembicConfig
@@ -14,6 +14,10 @@ from di.repositories_container import RepositoriesContainer
 from models.account import Account
 from models.track import Track
 from models.user import User
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from collections.abc import AsyncGenerator, Sequence
 
 # --- test-only tables and repositories
 
@@ -136,7 +140,8 @@ def db_path(tmp_path: Path) -> Path:
 
 @pytest.fixture
 async def database(
-    db_path: Path, alembic_config: AlembicConfig
+    db_path: Path,
+    alembic_config: AlembicConfig,
 ) -> AsyncGenerator[SqliteDatabase]:
     db = SqliteDatabase(path=db_path, alembic_config=alembic_config)
     db.run_migrations()
@@ -165,7 +170,8 @@ async def count_rows(database: SqliteDatabase, model: type[Base]) -> int:
 
 
 async def find(
-    repository: WidgetRepository, **filters: Any
+    repository: WidgetRepository,
+    **filters: Any,
 ) -> Sequence[Widget]:
     # `get` is annotated `**kwargs: dict[str, Any]`, which type checkers read as
     # "every value is a dict". This helper keeps that out of the tests.

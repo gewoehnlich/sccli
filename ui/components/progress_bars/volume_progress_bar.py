@@ -1,10 +1,14 @@
-from typing import Any
+from __future__ import annotations
 
-from textual import events
+from typing import Any, TYPE_CHECKING
+
 from textual.reactive import Reactive, reactive
 from textual.widgets import ProgressBar
 
 from ui.events.volume_changed import VolumeChanged
+
+if TYPE_CHECKING:
+    from textual import events
 
 
 class VolumeProgressBar(ProgressBar):
@@ -49,5 +53,5 @@ class VolumeProgressBar(ProgressBar):
         self.post_message(
             message=VolumeChanged(
                 volume=volume,
-            )
+            ),
         )

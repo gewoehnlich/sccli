@@ -23,5 +23,5 @@ class TrackUsername(Static):
             message=ViewSelected(
                 view="UserView",
                 username=self.username,
-            )
+            ),
         )

@@ -1,12 +1,17 @@
+from __future__ import annotations
+
 import re
-from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from loguru import logger
 
 from core.logger import Logger
 from enums.logger_level import LoggerLevelEnum
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from collections.abc import Iterator
 
 
 @pytest.fixture(autouse=True)
@@ -32,7 +37,8 @@ def read_log(directory: Path) -> str:
 
 
 def test_creates_directory_and_dated_file(
-    log_dir: Path, level: LoggerLevelEnum
+    log_dir: Path,
+    level: LoggerLevelEnum,
 ) -> None:
     log = Logger(directory=log_dir, level=level)
 
@@ -80,7 +86,9 @@ def test_default_level_hides_lower_level_logs(log_dir: Path) -> None:
     ],
 )
 def test_each_method_logs_at_its_level(
-    log_dir: Path, method: str, level: LoggerLevelEnum
+    log_dir: Path,
+    method: str,
+    level: LoggerLevelEnum,
 ) -> None:
     log = Logger(directory=log_dir, level=level)
     getattr(log, method)("msg")
@@ -90,7 +98,8 @@ def test_each_method_logs_at_its_level(
 
 
 def test_records_caller_location_not_wrapper(
-    log_dir: Path, level: LoggerLevelEnum
+    log_dir: Path,
+    level: LoggerLevelEnum,
 ) -> None:
     log = Logger(directory=log_dir, level=level)
     log.info("where")
@@ -100,12 +109,14 @@ def test_records_caller_location_not_wrapper(
 
 
 def test_exception_includes_traceback(
-    log_dir: Path, level: LoggerLevelEnum
+    log_dir: Path,
+    level: LoggerLevelEnum,
 ) -> None:
     log = Logger(directory=log_dir, level=level)
 
     try:
-        raise ValueError("boom")
+        msg = "boom"
+        raise ValueError(msg)
     except ValueError:
         log.exception("failed")
 

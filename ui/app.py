@@ -1,25 +1,30 @@
+from __future__ import annotations
+
 from dependency_injector.wiring import Provide, inject
 from textual.app import App as BaseApp, ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
-from textual.widget import Widget
 from textual.widgets import Footer, Header
 
 from core.di import Di
-from core.logger import Logger
-from models.track import Track
-from models.user import User
-from repositories.track_repository import TrackRepository
-from repositories.user_repository import UserRepository
-from ui.events.current_track_changed import CurrentTrackChanged
-from ui.events.track_selected import TrackSelected
-from ui.events.view_selected import ViewSelected
 from ui.widgets.music_player_control_bar import MusicPlayerControlBar
 from ui.widgets.shell import Shell
 from ui.widgets.track_list import TrackList
 from ui.widgets.track_view import TrackView
 from ui.widgets.user_view import UserView
 from values.playlist import Playlist
+from typing import TYPE_CHECKING
+from core.logger import Logger
+from repositories.track_repository import TrackRepository
+from repositories.user_repository import UserRepository
+
+if TYPE_CHECKING:
+    from ui.events.view_selected import ViewSelected
+    from ui.events.track_selected import TrackSelected
+    from ui.events.current_track_changed import CurrentTrackChanged
+    from models.user import User
+    from models.track import Track
+    from textual.widget import Widget
 
 
 class App(BaseApp[None]):
@@ -83,14 +88,16 @@ class App(BaseApp[None]):
         self.query_one(selector="#left-side", expect_type=Vertical)
 
         view_container = self.query_one(
-            selector="#view-container", expect_type=Container
+            selector="#view-container",
+            expect_type=Container,
         )
         view_container.styles.width = "100%"
         view_container.styles.height = "1fr"
         view_container.styles.padding = (1, 2, 1, 2)
 
         right_side = self.query_one(
-            selector="#right-side", expect_type=Container
+            selector="#right-side",
+            expect_type=Container,
         )
         right_side.styles.width = "40%"
 
@@ -129,7 +136,8 @@ class App(BaseApp[None]):
         await self.query_one(MusicPlayerControlBar).play(track)
 
     async def on_current_track_changed(
-        self, event: CurrentTrackChanged
+        self,
+        event: CurrentTrackChanged,
     ) -> None:
         self.current_track = event.track
 

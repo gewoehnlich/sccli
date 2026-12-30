@@ -1,11 +1,15 @@
-from collections.abc import Callable
-from typing import cast
+from __future__ import annotations
+
+from typing import cast, TYPE_CHECKING
 
 import mpv
 
-from core.auth import Auth
-from core.logger import Logger
 from core.player import Player
+
+if TYPE_CHECKING:
+    from core.auth import Auth
+    from core.logger import Logger
+    from collections.abc import Callable
 
 
 class MpvPlayer(Player):
@@ -39,24 +43,24 @@ class MpvPlayer(Player):
         self._logger.debug(f"[{level}] {prefix}: {text}")
 
     async def play(self, link: str) -> None:
-        if cast(bool, self._player.pause):
+        if cast("bool", self._player.pause):
             self._player.pause = False
 
         if self._current_streaming_link != link:
             self._player.http_header_fields = [
-                f"Authorization: Bearer {await self._auth.get_access_token()}"
+                f"Authorization: Bearer {await self._auth.get_access_token()}",
             ]
             self._current_streaming_link = link
-            cast(Callable[..., None], self._player.play)(filename=link)
+            cast("Callable[..., None]", self._player.play)(filename=link)
 
     def stop(self) -> None:
         self._player.pause = True
 
     def get_current_track_playtime(self) -> int:
-        return cast(int, self._player.time_pos) or 0
+        return cast("int", self._player.time_pos) or 0
 
     def get_current_track_duration(self) -> int:
-        return cast(int, self._player.duration) or 0
+        return cast("int", self._player.duration) or 0
 
     def update_current_track_playtime(self, playtime: int) -> None:
         self._player.time_pos = playtime

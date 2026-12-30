@@ -1,4 +1,4 @@
-from pathlib import Path
+from __future__ import annotations
 
 from pydantic import Field, ValidationError
 
@@ -10,11 +10,15 @@ from config.proxy import ProxyConfig
 from config.server import ServerConfig
 from config.soundcloud import SoundcloudConfig
 from config.tests import TestsConfig
-from core.types import ConfigFileData
 from exceptions.config import (
     ClientIdInvalidFormatError,
     ClientSecretInvalidFormatError,
 )
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.types import ConfigFileData
+    from pathlib import Path
 
 
 class Config(BaseConfigModel):
@@ -40,7 +44,7 @@ class Config(BaseConfigModel):
                     raise ClientIdInvalidFormatError(config_file=path) from e
                 if error["loc"] == ("soundcloud", "client_secret"):
                     raise ClientSecretInvalidFormatError(
-                        config_file=path
+                        config_file=path,
                     ) from e
 
-            raise e
+            raise

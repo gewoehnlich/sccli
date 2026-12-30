@@ -1,21 +1,26 @@
+from __future__ import annotations
+
 from pathlib import Path
 
 from alembic.config import Config as AlembicConfig
 from dependency_injector import containers, providers
 
 from core.auth import Auth
-from core.config import Config
 from core.config_loader import ConfigLoader
-from core.database import Database
 from core.http_client import HttpClient
 from core.logger import Logger
-from core.player import Player
-from core.server import Server
 from databases.sqlite_database import SqliteDatabase
 from di.actions_container import ActionsContainer
 from di.repositories_container import RepositoriesContainer
 from players.mpv_player import MpvPlayer
 from servers.http_server import HttpServer
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.server import Server
+    from core.player import Player
+    from core.database import Database
+    from core.config import Config
 
 
 class Di(containers.DeclarativeContainer):

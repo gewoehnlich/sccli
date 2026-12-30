@@ -1,4 +1,5 @@
-from collections.abc import Sequence
+from __future__ import annotations
+
 from random import randrange
 
 from core.value import Value
@@ -6,7 +7,11 @@ from exceptions.playlist_errors import (
     PlaylistEmptyError,
     PlaylistInvalidIndexError,
 )
-from models.track import Track
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.track import Track
+    from collections.abc import Sequence
 
 
 class Playlist(Value):

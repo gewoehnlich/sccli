@@ -1,10 +1,15 @@
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
+
+from typing import Any, TYPE_CHECKING
 
 from loguru import logger
 
-from core.types import ShellOutputMethod
-from enums.logger_level import LoggerLevelEnum
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from core.types import ShellOutputMethod
+    from enums.logger_level import LoggerLevelEnum
 
 
 class Logger:

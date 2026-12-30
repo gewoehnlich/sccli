@@ -1,10 +1,15 @@
+from __future__ import annotations
+
 import asyncio
-from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from alembic import command
-from alembic.config import Config as AlembicConfig
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from alembic.config import Config as AlembicConfig
+    from collections.abc import AsyncGenerator
 
 
 class Database:

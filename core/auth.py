@@ -1,21 +1,25 @@
+from __future__ import annotations
+
 import base64
 import hashlib
 import os
 import secrets
 import time
 import webbrowser
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
-from core.http_client import HttpClient
 from core.request import Request
-from core.server import Server
 from exceptions.auth import (
     AuthorizationDeniedError,
     StateMismatchError,
 )
 from exceptions.soundcloud_errors import InvalidGrantError
 from models.account import Account
-from repositories.account_repository import AccountRepository
+
+if TYPE_CHECKING:
+    from core.server import Server
+    from repositories.account_repository import AccountRepository
+    from core.http_client import HttpClient
 
 
 class Auth:
@@ -168,7 +172,7 @@ class Auth:
             base64.urlsafe_b64encode(
                 hashlib.sha256(
                     code_verifier.encode(),
-                ).digest()
+                ).digest(),
             )
             .decode("utf-8")
             .rstrip("=")

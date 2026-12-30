@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import aiohttp
 
-from core.logger import Logger
-from core.request import Request
 from core.response import Response
 from exceptions.soundcloud_errors import *
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.request import Request
+    from core.logger import Logger
 
 
 class HttpClient:
@@ -36,8 +41,9 @@ class HttpClient:
                     body=await response.read(),
                 )
         except (aiohttp.ClientError, TimeoutError) as e:
+            msg = f"Could not reach SoundCloud: {type(e).__name__}"
             raise SoundcloudConnectionError(
-                f"Could not reach SoundCloud: {type(e).__name__}"
+                msg,
             ) from e
 
         if raw.status < 400:
@@ -46,9 +52,9 @@ class HttpClient:
         self._logger.error(
             message=(
                 "HttpClient error: \n"
-                + f"   status - {raw.status!s},\n"
-                + f"   headers - {raw.headers!s},\n"
-                + f"   body - {raw.body!s}"
+                f"   status - {raw.status!s},\n"
+                f"   headers - {raw.headers!s},\n"
+                f"   body - {raw.body!s}"
             ),
         )
 

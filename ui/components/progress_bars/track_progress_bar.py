@@ -1,10 +1,14 @@
-from typing import Any
+from __future__ import annotations
 
-from textual import events
+from typing import Any, TYPE_CHECKING
+
 from textual.reactive import Reactive, reactive
 from textual.widgets import ProgressBar
 
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
+
+if TYPE_CHECKING:
+    from textual import events
 
 
 class TrackProgressBar(ProgressBar):
@@ -48,5 +52,5 @@ class TrackProgressBar(ProgressBar):
         self.post_message(
             message=TrackCurrentPlaytimeChanged(
                 playtime=round(ratio * self.current_track_duration),
-            )
+            ),
         )

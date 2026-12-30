@@ -47,7 +47,8 @@ class Request:
         self.headers: dict[str, str] = dict(headers or {})
         self.headers.setdefault("Accept", "application/json; charset=utf-8")
         self.headers.setdefault(
-            "Content-Type", "application/x-www-form-urlencoded"
+            "Content-Type",
+            "application/x-www-form-urlencoded",
         )
 
         if access_token:
@@ -58,6 +59,7 @@ class Request:
             try:
                 return str(URL(self.url).update_query(self.params))
             except (TypeError, ValueError) as e:
-                raise BuildUrlError("Could not build the URL") from e
+                msg = "Could not build the URL"
+                raise BuildUrlError(msg) from e
 
         return self.url

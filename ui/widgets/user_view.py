@@ -1,15 +1,11 @@
+from __future__ import annotations
+
 from dependency_injector.wiring import Provide, inject
-from textual import events
-from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
 from core.di import Di
-from core.logger import Logger
-from core.player import Player
-from di.actions_container import ActionsContainer
-from models.user import User
 from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.helpers.calculates_terminal_cell_dimensions import (
     CalculatesTerminalCellDimensions,
@@ -18,6 +14,15 @@ from ui.components.statics.track_username import TrackUsername
 from ui.widgets.components.music_player.image import Image
 from ui.widgets.components.music_player.user_description import UserDescription
 from ui.widgets.components.music_player.user_stats import UserStats
+from typing import TYPE_CHECKING
+from core.logger import Logger
+from di.actions_container import ActionsContainer
+from core.player import Player
+
+if TYPE_CHECKING:
+    from models.user import User
+    from textual.app import ComposeResult
+    from textual import events
 
 
 class UserView(Widget, CalculatesTerminalCellDimensions):
@@ -75,7 +80,8 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
         USER_IMAGE_SQUARE_SIDE: int = 250
 
         header: Horizontal = self.query_one(
-            selector="#header", expect_type=Horizontal
+            selector="#header",
+            expect_type=Horizontal,
         )
         header.styles.height = "auto"
 
@@ -90,7 +96,8 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
         user_image.styles.width = user_image_width
 
         main: Horizontal = self.query_one(
-            selector="#main", expect_type=Horizontal
+            selector="#main",
+            expect_type=Horizontal,
         )
         main.styles.height = "1fr"
 
@@ -98,7 +105,8 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
         left_side.styles.width = "1fr"
 
         right_side = self.query_one(
-            selector="#right-side", expect_type=Vertical
+            selector="#right-side",
+            expect_type=Vertical,
         )
         right_side.styles.height = "1fr"
         right_side.styles.width = "25%"
@@ -119,7 +127,8 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
             stat.styles.height = "auto"
 
         description = self.query_one(
-            selector="#description", expect_type=UserDescription
+            selector="#description",
+            expect_type=UserDescription,
         )
         description.styles.height = "1fr"
         description.styles.width = "100%"

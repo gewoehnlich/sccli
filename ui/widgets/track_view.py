@@ -1,15 +1,11 @@
+from __future__ import annotations
+
 from dependency_injector.wiring import Provide, inject
-from textual import events
-from textual.app import ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
 from core.di import Di
-from core.logger import Logger
-from core.player import Player
-from di.actions_container import ActionsContainer
-from models.track import Track
 from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.pause_button import PauseButton
 from ui.components.buttons.play_button import PlayButton
@@ -19,11 +15,22 @@ from ui.components.helpers.calculates_terminal_cell_dimensions import (
 from ui.components.statics.track_title import TrackTitle
 from ui.components.statics.track_username import TrackUsername
 from ui.events.current_track_changed import CurrentTrackChanged
-from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
 from ui.widgets.components.music_player.image import Image
 from ui.widgets.components.music_player.track_progress_bar import (
     TrackProgressBarComponent,
 )
+from typing import TYPE_CHECKING
+from core.player import Player
+from di.actions_container import ActionsContainer
+from core.logger import Logger
+
+if TYPE_CHECKING:
+    from ui.events.track_current_playtime_changed import (
+        TrackCurrentPlaytimeChanged,
+    )
+    from models.track import Track
+    from textual.app import ComposeResult
+    from textual import events
 
 
 class TrackView(Widget, CalculatesTerminalCellDimensions):
@@ -178,7 +185,7 @@ class TrackView(Widget, CalculatesTerminalCellDimensions):
         self.post_message(
             message=CurrentTrackChanged(
                 track=track,
-            )
+            ),
         )
 
         self.track = track
@@ -197,7 +204,8 @@ class TrackView(Widget, CalculatesTerminalCellDimensions):
         self.player.stop()
 
     def on_track_current_playtime_changed(
-        self, message: TrackCurrentPlaytimeChanged
+        self,
+        message: TrackCurrentPlaytimeChanged,
     ) -> None:
         message.stop()
 

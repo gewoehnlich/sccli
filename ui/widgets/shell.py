@@ -1,15 +1,20 @@
+from __future__ import annotations
+
 import shlex
 
 from dependency_injector.wiring import Provide, inject
-from textual.app import ComposeResult
 from textual.containers import Container, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widgets import Input, RichLog
 
 from core.di import Di
+from typing import TYPE_CHECKING
 from core.logger import Logger
 from di.actions_container import ActionsContainer
-from models.track import Track
+
+if TYPE_CHECKING:
+    from models.track import Track
+    from textual.app import ComposeResult
 
 
 class Shell(Vertical):

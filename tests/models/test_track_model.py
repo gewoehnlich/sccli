@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import pytest
 
-from core.types import PythonFormattedJson
 from examples.responses.track import SOUNDCLOUD_API_TRACK_RESPONSE
 from models.track import Track
 from tests.fixtures.db import *
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.types import PythonFormattedJson
 
 IGNORED_SOUNDCLOUD_API_FIELDS: set[str] = {
     "kind",

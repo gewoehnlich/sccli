@@ -1,4 +1,5 @@
-from textual.app import ComposeResult
+from __future__ import annotations
+
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
@@ -6,6 +7,10 @@ from ui.components.buttons.next_track_button import NextTrackButton
 from ui.components.buttons.pause_button import PauseButton
 from ui.components.buttons.play_button import PlayButton
 from ui.components.buttons.previous_track_button import PreviousTrackButton
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from textual.app import ComposeResult
 
 
 class MusicPlayerButtonsComponent(Widget):

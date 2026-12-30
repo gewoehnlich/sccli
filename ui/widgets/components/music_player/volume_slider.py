@@ -1,17 +1,22 @@
+from __future__ import annotations
+
 from dependency_injector.wiring import Provide, inject
-from textual.app import ComposeResult
 from textual.containers import Horizontal
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual.widgets import Static
 
 from core.di import Di
-from core.player import Player
 from models.setting import Setting
-from repositories.setting_repository import SettingRepository
 from ui.components.progress_bars.volume_progress_bar import VolumeProgressBar
 from ui.components.statics.volume_static import VolumeStatic
-from ui.events.volume_changed import VolumeChanged
+from typing import TYPE_CHECKING
+from repositories.setting_repository import SettingRepository
+from core.player import Player
+
+if TYPE_CHECKING:
+    from ui.events.volume_changed import VolumeChanged
+    from textual.app import ComposeResult
 
 
 class VolumeSlider(Widget):
@@ -103,7 +108,7 @@ class VolumeSlider(Widget):
                 model=Setting(
                     name="volume",
                     value=str(volume),
-                )
+                ),
             )
 
         self.player.update_volume(volume or 0)

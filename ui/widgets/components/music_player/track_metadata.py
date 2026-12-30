@@ -1,11 +1,16 @@
-from textual.app import ComposeResult
+from __future__ import annotations
+
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual.widgets import Static
 
-from models.track import Track
 from ui.components.statics.track_title import TrackTitle
 from ui.components.statics.track_username import TrackUsername
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.track import Track
+    from textual.app import ComposeResult
 
 
 class TrackMetadata(Widget):

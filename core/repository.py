@@ -1,11 +1,15 @@
-from collections.abc import Awaitable, Callable, Sequence
+from __future__ import annotations
+
 from functools import wraps
-from typing import Any, Concatenate
+from typing import Any, Concatenate, TYPE_CHECKING
 
 from sqlalchemy import select
 
-from core.database import Database
 from core.model import Model
+
+if TYPE_CHECKING:
+    from core.database import Database
+    from collections.abc import Awaitable, Callable, Sequence
 
 
 class Repository[ModelT: Model]:
@@ -20,7 +24,9 @@ class Repository[ModelT: Model]:
     ) -> Callable[Concatenate[Repository[Any], P], Awaitable[R]]:
         @wraps(method)
         async def wrapper(
-            self: Repository[Any], *args: P.args, **kwargs: P.kwargs
+            self: Repository[Any],
+            *args: P.args,
+            **kwargs: P.kwargs,
         ) -> R:
             async with self._database.write_lock:
                 return await method(self, *args, **kwargs)

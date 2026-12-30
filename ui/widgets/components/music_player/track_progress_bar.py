@@ -1,10 +1,15 @@
-from textual.app import ComposeResult
+from __future__ import annotations
+
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
 from ui.components.progress_bars.track_progress_bar import TrackProgressBar
 from ui.components.statics.track_current_time import TrackCurrentTime
 from ui.components.statics.track_total_time import TrackTotalTime
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from textual.app import ComposeResult
 
 
 class TrackProgressBarComponent(Widget):

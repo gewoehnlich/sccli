@@ -1,17 +1,12 @@
+from __future__ import annotations
+
 from dependency_injector.wiring import Provide, inject
-from textual import events
-from textual.app import ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
 from core.di import Di
-from core.logger import Logger
-from core.player import Player
-from di.actions_container import ActionsContainer
 from models.setting import Setting
-from models.track import Track
-from repositories.setting_repository import SettingRepository
 from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.next_track_button import NextTrackButton
@@ -24,7 +19,6 @@ from ui.components.helpers.calculates_terminal_cell_dimensions import (
     CalculatesTerminalCellDimensions,
 )
 from ui.events.current_track_changed import CurrentTrackChanged
-from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
 from ui.widgets.components.music_player.image import Image
 from ui.widgets.components.music_player.track_metadata import TrackMetadata
 from ui.widgets.components.music_player.track_progress_bar import (
@@ -32,6 +26,19 @@ from ui.widgets.components.music_player.track_progress_bar import (
 )
 from ui.widgets.components.music_player.volume_slider import VolumeSlider
 from values.playlist import Playlist
+from typing import TYPE_CHECKING
+from core.player import Player
+from di.actions_container import ActionsContainer
+from core.logger import Logger
+from repositories.setting_repository import SettingRepository
+
+if TYPE_CHECKING:
+    from ui.events.track_current_playtime_changed import (
+        TrackCurrentPlaytimeChanged,
+    )
+    from models.track import Track
+    from textual.app import ComposeResult
+    from textual import events
 
 
 class MusicPlayerControlBar(
@@ -209,7 +216,7 @@ class MusicPlayerControlBar(
         )
         current_track_image.styles.height = ROWS_COUNT
         current_track_image.styles.width = round(
-            ROWS_COUNT * cell_height / cell_width
+            ROWS_COUNT * cell_height / cell_width,
         )
         current_track_image.styles.margin = (0, 1, 0, 0)
 
@@ -229,7 +236,7 @@ class MusicPlayerControlBar(
         self.post_message(
             message=CurrentTrackChanged(
                 track=track,
-            )
+            ),
         )
 
         self.current_track = track
@@ -268,7 +275,8 @@ class MusicPlayerControlBar(
         await self.play(track=self.playlist.next())
 
     def on_track_current_playtime_changed(
-        self, message: TrackCurrentPlaytimeChanged
+        self,
+        message: TrackCurrentPlaytimeChanged,
     ) -> None:
         message.stop()
 
@@ -296,12 +304,12 @@ class MusicPlayerControlBar(
 
     async def watch_is_shuffled(self, is_shuffled: bool) -> None:
         await self.settings_repository.store(
-            model=Setting(name="is_shuffled", value=is_shuffled)
+            model=Setting(name="is_shuffled", value=is_shuffled),
         )
 
     async def watch_is_repeated(self, is_repeated: bool) -> None:
         await self.settings_repository.store(
-            model=Setting(name="is_repeated", value=is_repeated)
+            model=Setting(name="is_repeated", value=is_repeated),
         )
 
     async def on_shuffle_button_pressed(self) -> None:

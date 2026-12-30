@@ -1,4 +1,9 @@
-from core.types import PythonFormattedJson
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.types import PythonFormattedJson
 
 SOUNDCLOUD_API_USER_RESPONSE: PythonFormattedJson = {
     "avatar_url": "https://i1.sndcdn.com/avatars-4JoZsdDD7973zmBb-VONbKw-large.jpg",

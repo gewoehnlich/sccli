@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 from core.action import Action
-from core.auth import Auth
-from core.http_client import HttpClient
 from core.request import Request
 from models.image import Image
-from repositories.image_repository import ImageRepository
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from repositories.image_repository import ImageRepository
+    from core.http_client import HttpClient
+    from core.auth import Auth
 
 
 class FetchImageAction(Action):

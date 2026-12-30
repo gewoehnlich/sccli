@@ -1,7 +1,12 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from core.action import Action
-from core.types import ShellOutputMethod
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.types import ShellOutputMethod
 
 
 @dataclass(slots=True, kw_only=True, frozen=True)

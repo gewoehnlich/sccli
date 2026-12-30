@@ -1,7 +1,12 @@
-from core.http_client import HttpClient
+from __future__ import annotations
+
 from core.request import Request
-from core.response import Response
 from exceptions.soundcloud_errors import ApiError
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.response import Response
+    from core.http_client import HttpClient
 
 
 class SignOut:

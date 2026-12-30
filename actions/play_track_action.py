@@ -1,14 +1,18 @@
-from typing import Any, cast
+from __future__ import annotations
+
+from typing import Any, cast, TYPE_CHECKING
 
 from core.action import Action
-from core.auth import Auth
-from core.http_client import HttpClient
-from core.logger import Logger
-from core.player import Player
 from core.request import Request
 from exceptions.soundcloud_errors import SoundcloudError
-from models.track import Track
-from repositories.track_repository import TrackRepository
+
+if TYPE_CHECKING:
+    from core.player import Player
+    from core.http_client import HttpClient
+    from core.logger import Logger
+    from repositories.track_repository import TrackRepository
+    from models.track import Track
+    from core.auth import Auth
 
 
 class PlayTrackAction(Action):
@@ -32,10 +36,10 @@ class PlayTrackAction(Action):
     ) -> Any:
         if not track.streams:
             self._logger.trace(
-                f"no stored streams for track: {track.id} - {track.title}, fetching from API"
+                f"no stored streams for track: {track.id} - {track.title}, fetching from API",
             )
             fetched_streams: dict[str, Any] = await self._fetch_track_streams(
-                track=track
+                track=track,
             )
 
             track.streams = fetched_streams
@@ -45,12 +49,13 @@ class PlayTrackAction(Action):
         streams: dict[str, str] | None = track.streams
 
         if not streams:
+            msg = f"no streams for track {track.id}: {track.title}"
             raise SoundcloudError(
-                f"no streams for track {track.id}: {track.title}"
+                msg,
             )
 
         streaming_url: str = cast(
-            str,
+            "str",
             streams.get("hls_aac_160_url") or streams.get("hls_mp3_128_url"),
         )
 

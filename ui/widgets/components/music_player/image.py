@@ -1,16 +1,20 @@
+from __future__ import annotations
+
 from io import BytesIO
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from dependency_injector.wiring import Provide, inject
 from PIL import Image as PILImage
-from PIL.ImageFile import ImageFile
-from textual.app import ComposeResult
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual_image.widget import Image as BaseImage
 
-from actions.fetch_image_action import FetchImageAction
 from core.di import Di
+from actions.fetch_image_action import FetchImageAction
+
+if TYPE_CHECKING:
+    from textual.app import ComposeResult
+    from PIL.ImageFile import ImageFile
 
 
 class Image(Widget):
