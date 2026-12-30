@@ -31,6 +31,4 @@ class UserStats(Widget):
             self.query_one(
                 selector=f"#{stat}-stat-count",
                 expect_type=Static,
-            ).update(
-                content=str(getattr(user, attr))
-            )
+            ).update(content=str(getattr(user, attr)))

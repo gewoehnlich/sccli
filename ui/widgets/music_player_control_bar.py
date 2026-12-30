@@ -135,7 +135,7 @@ class MusicPlayerControlBar(
 
         self.styles.width = "100%"
         self.styles.height = ROWS_COUNT
-        self.styles.margin = (1, 0, 1, 0) # a work-around fix;
+        self.styles.margin = (1, 0, 1, 0)  # a work-around fix;
         # Image causes glitches if its height equals or more than parent's height
 
         main_container = self.query_one(
@@ -158,7 +158,9 @@ class MusicPlayerControlBar(
             buttons = self.query_one(selector=selector, expect_type=Horizontal)
             buttons.styles.layout = "horizontal"
 
-            buttons_count: int = sum(1 for child in buttons.children if child.display)
+            buttons_count: int = sum(
+                1 for child in buttons.children if child.display
+            )
 
             buttons.styles.width = f"{BUTTON_WIDTH * buttons_count}fr"
             buttons.styles.min_width = BUTTON_MIN_WIDTH * buttons_count
@@ -206,8 +208,8 @@ class MusicPlayerControlBar(
             expect_type=Image,
         )
         current_track_image.styles.height = ROWS_COUNT
-        current_track_image.styles.width = (
-            round(ROWS_COUNT * cell_height / cell_width)
+        current_track_image.styles.width = round(
+            ROWS_COUNT * cell_height / cell_width
         )
         current_track_image.styles.margin = (0, 1, 0, 0)
 

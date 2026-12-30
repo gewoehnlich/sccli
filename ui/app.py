@@ -1,5 +1,3 @@
-from collections.abc import Sequence
-
 from dependency_injector.wiring import Provide, inject
 from textual.app import App as BaseApp, ComposeResult
 from textual.containers import Container, Horizontal, Vertical
@@ -16,10 +14,10 @@ from repositories.user_repository import UserRepository
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_selected import TrackSelected
 from ui.events.view_selected import ViewSelected
-from ui.widgets.track_view import TrackView
 from ui.widgets.music_player_control_bar import MusicPlayerControlBar
 from ui.widgets.shell import Shell
 from ui.widgets.track_list import TrackList
+from ui.widgets.track_view import TrackView
 from ui.widgets.user_view import UserView
 from values.playlist import Playlist
 
@@ -38,8 +36,12 @@ class App(BaseApp[None]):
     def __init__(
         self,
         logger: Logger = Provide[DiContainer.logger],
-        track_repository: TrackRepository = Provide[DiContainer.repositories().track],
-        user_repository: UserRepository = Provide[DiContainer.repositories().user],
+        track_repository: TrackRepository = Provide[
+            DiContainer.repositories().track
+        ],
+        user_repository: UserRepository = Provide[
+            DiContainer.repositories().user
+        ],
     ) -> None:
         super().__init__()
 
@@ -82,14 +84,18 @@ class App(BaseApp[None]):
         main = self.query_one(selector="#main", expect_type=Horizontal)
         main.styles.height = "1fr"
 
-        left = self.query_one(selector="#left-side", expect_type=Vertical)
+        self.query_one(selector="#left-side", expect_type=Vertical)
 
-        view_container = self.query_one(selector="#view-container", expect_type=Container)
+        view_container = self.query_one(
+            selector="#view-container", expect_type=Container
+        )
         view_container.styles.width = "100%"
         view_container.styles.height = "1fr"
         view_container.styles.padding = (1, 2, 1, 2)
 
-        right_side = self.query_one(selector="#right-side", expect_type=Container)
+        right_side = self.query_one(
+            selector="#right-side", expect_type=Container
+        )
         right_side.styles.width = "40%"
 
         shell = self.query_one(Shell)
@@ -119,21 +125,25 @@ class App(BaseApp[None]):
         if len(self.playlist) > 0:
             self.current_track = self.playlist.random()
 
-        self.selected_view = self.query_one(UserView)
+        self.selected_view = self.query_one(TrackView)
 
     async def on_track_selected(self, event: TrackSelected) -> None:
         event.stop()
         track = self.playlist.select(index=event.index)
         await self.query_one(MusicPlayerControlBar).play(track)
 
-    async def on_current_track_changed(self, event: CurrentTrackChanged) -> None:
+    async def on_current_track_changed(
+        self, event: CurrentTrackChanged
+    ) -> None:
         self.current_track = event.track
 
     async def on_view_selected(self, event: ViewSelected) -> None:
         self.selected_view = self.query_one(event.view)
 
         if event.username:
-            self.selected_user = (await self.user_repository.get(username=event.username))[0]
+            self.selected_user = (
+                await self.user_repository.get(username=event.username)
+            )[0]
         else:
             self.selected_user = None
 

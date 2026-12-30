@@ -1,38 +1,23 @@
 from dependency_injector.wiring import Provide, inject
 from textual import events
 from textual.app import ComposeResult
-from textual.containers import Center, Container, Horizontal, Vertical
+from textual.containers import Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
-from textual.widgets import Static
 
 from core.di_container import DiContainer
 from core.logger import Logger
 from core.player import Player
 from di.actions_container import ActionsContainer
-from models.track import Track
 from models.user import User
 from ui.components.buttons.follow_user_button import FollowUserButton
-from ui.components.buttons.like_track_button import LikeTrackButton
-from ui.components.buttons.pause_button import PauseButton
-from ui.components.buttons.play_button import PlayButton
-from ui.components.helpers.calculates_terminal_cell_dimensions import CalculatesTerminalCellDimensions
-from ui.components.statics.track_title import TrackTitle
+from ui.components.helpers.calculates_terminal_cell_dimensions import (
+    CalculatesTerminalCellDimensions,
+)
 from ui.components.statics.track_username import TrackUsername
-from ui.events.current_track_changed import CurrentTrackChanged
-from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
-from ui.widgets.components.music_player.buttons import (
-    MusicPlayerButtonsComponent,
-)
 from ui.widgets.components.music_player.image import Image
-from ui.widgets.components.music_player.track_metadata import TrackMetadata
-from ui.widgets.components.music_player.track_progress_bar import (
-    TrackProgressBarComponent,
-)
 from ui.widgets.components.music_player.user_description import UserDescription
 from ui.widgets.components.music_player.user_stats import UserStats
-from ui.widgets.components.music_player.volume_slider import VolumeSlider
-from values.playlist import Playlist
 
 
 class UserView(Widget, CalculatesTerminalCellDimensions):
@@ -77,7 +62,6 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
                         user=self.__class__.user,
                     )
 
-
     def on_resize(self, event: events.Resize) -> None:
         self.css()
 
@@ -90,7 +74,9 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
         # 250 x 250
         USER_IMAGE_SQUARE_SIDE: int = 250
 
-        header: Horizontal = self.query_one(selector="#header", expect_type=Horizontal)
+        header: Horizontal = self.query_one(
+            selector="#header", expect_type=Horizontal
+        )
         header.styles.height = "auto"
 
         for child in header.children[:-1]:
@@ -103,13 +89,17 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
         user_image.styles.height = user_image_height
         user_image.styles.width = user_image_width
 
-        main: Horizontal = self.query_one(selector="#main", expect_type=Horizontal)
+        main: Horizontal = self.query_one(
+            selector="#main", expect_type=Horizontal
+        )
         main.styles.height = "1fr"
 
         left_side = self.query_one(selector="#left-side", expect_type=Vertical)
         left_side.styles.width = "1fr"
 
-        right_side = self.query_one(selector="#right-side", expect_type=Vertical)
+        right_side = self.query_one(
+            selector="#right-side", expect_type=Vertical
+        )
         right_side.styles.height = "1fr"
         right_side.styles.width = "25%"
 
@@ -128,7 +118,9 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
         for stat in stats_container.children:
             stat.styles.height = "auto"
 
-        description = self.query_one(selector="#description", expect_type=UserDescription)
+        description = self.query_one(
+            selector="#description", expect_type=UserDescription
+        )
         description.styles.height = "1fr"
         description.styles.width = "100%"
         description.styles.overflow_y = "auto"
@@ -142,6 +134,6 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
             return
 
         self.username = user.username
-        self.is_following = False # to-do
+        self.is_following = False  # to-do
 
         await image.load_artwork(user.avatar_url)

@@ -1,5 +1,5 @@
-from collections.abc import Sequence
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from dependency_injector.wiring import Provide, inject
 from textual import events
@@ -90,11 +90,15 @@ class TrackList(DataTable[None]):
             column.get_render_width(self) for column in auto_columns
         )
 
-        flex_padding: int = len(FLEX_COLUMN_FRACTIONS) * self.cell_padding * len(flex_columns)
+        flex_padding: int = (
+            len(FLEX_COLUMN_FRACTIONS) * self.cell_padding * len(flex_columns)
+        )
 
         available_width: int = max(
             0,
-            self.scrollable_content_region.width - auto_columns_total_width - flex_padding,
+            self.scrollable_content_region.width
+            - auto_columns_total_width
+            - flex_padding,
         )
 
         total_weight: int = sum(weight for _, weight in flex_columns)
@@ -201,7 +205,9 @@ class TrackList(DataTable[None]):
             case _:
                 return None
 
-    def on_data_table_header_selected(self, event: DataTable.HeaderSelected) -> None:
+    def on_data_table_header_selected(
+        self, event: DataTable.HeaderSelected
+    ) -> None:
         event.stop()
 
         column_name: str | None = event.column_key.value

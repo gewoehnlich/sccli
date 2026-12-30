@@ -1,9 +1,7 @@
-import math
-
 from dependency_injector.wiring import Provide, inject
 from textual import events
 from textual.app import ComposeResult
-from textual.containers import Center, Container, Horizontal, Vertical
+from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
@@ -15,21 +13,17 @@ from models.track import Track
 from ui.components.buttons.like_track_button import LikeTrackButton
 from ui.components.buttons.pause_button import PauseButton
 from ui.components.buttons.play_button import PlayButton
-from ui.components.helpers.calculates_terminal_cell_dimensions import CalculatesTerminalCellDimensions
+from ui.components.helpers.calculates_terminal_cell_dimensions import (
+    CalculatesTerminalCellDimensions,
+)
 from ui.components.statics.track_title import TrackTitle
 from ui.components.statics.track_username import TrackUsername
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_current_playtime_changed import TrackCurrentPlaytimeChanged
-from ui.widgets.components.music_player.buttons import (
-    MusicPlayerButtonsComponent,
-)
 from ui.widgets.components.music_player.image import Image
-from ui.widgets.components.music_player.track_metadata import TrackMetadata
 from ui.widgets.components.music_player.track_progress_bar import (
     TrackProgressBarComponent,
 )
-from ui.widgets.components.music_player.volume_slider import VolumeSlider
-from values.playlist import Playlist
 
 
 class TrackView(Widget, CalculatesTerminalCellDimensions):
@@ -110,7 +104,7 @@ class TrackView(Widget, CalculatesTerminalCellDimensions):
             expect_type=Horizontal,
         )
         main_container.styles.height = track_image_height
-        main_container.styles.margin = (0, 0, 1, 0) # a work-around fix;
+        main_container.styles.margin = (0, 0, 1, 0)  # a work-around fix;
         # Image causes glitches if its height equals or more than parent's height
 
         left_side: Vertical = self.query_one(
@@ -193,7 +187,7 @@ class TrackView(Widget, CalculatesTerminalCellDimensions):
 
     async def on_play_button_pressed(self) -> None:
         if not self.track:
-            return 
+            return
 
         await self.play(track=self.track)
 
