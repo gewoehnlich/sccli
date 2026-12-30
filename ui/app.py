@@ -1,7 +1,10 @@
+from collections.abc import Sequence
+
 from dependency_injector.wiring import Provide, inject
 from textual.app import App as BaseApp, ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
+from textual.widget import Widget
 from textual.widgets import Footer, Header
 
 from core.di_container import DiContainer
@@ -9,8 +12,10 @@ from core.logger import Logger
 from models.track import Track
 from models.user import User
 from repositories.track_repository import TrackRepository
+from repositories.user_repository import UserRepository
 from ui.events.current_track_changed import CurrentTrackChanged
 from ui.events.track_selected import TrackSelected
+from ui.events.view_selected import ViewSelected
 from ui.widgets.track_view import TrackView
 from ui.widgets.music_player_control_bar import MusicPlayerControlBar
 from ui.widgets.shell import Shell
@@ -27,18 +32,20 @@ class App(BaseApp[None]):
 
     selected_user: Reactive[User | None] = reactive(None)
 
+    selected_view: Reactive[Widget | None] = reactive(None)
+
     @inject
     def __init__(
         self,
         logger: Logger = Provide[DiContainer.logger],
-        track_repository: TrackRepository = Provide[
-            DiContainer.repositories().track
-        ],
+        track_repository: TrackRepository = Provide[DiContainer.repositories().track],
+        user_repository: UserRepository = Provide[DiContainer.repositories().user],
     ) -> None:
         super().__init__()
 
         self.logger: Logger = logger
         self.track_repository: TrackRepository = track_repository
+        self.user_repository: UserRepository = user_repository
 
     def compose(self) -> ComposeResult:
         yield Header(id="header", show_clock=True)
@@ -112,12 +119,32 @@ class App(BaseApp[None]):
         if len(self.playlist) > 0:
             self.current_track = self.playlist.random()
 
+        self.selected_view = self.query_one(UserView)
+
     async def on_track_selected(self, event: TrackSelected) -> None:
         event.stop()
         track = self.playlist.select(index=event.index)
         await self.query_one(MusicPlayerControlBar).play(track)
 
-    async def on_current_track_changed(
-        self, event: CurrentTrackChanged
-    ) -> None:
+    async def on_current_track_changed(self, event: CurrentTrackChanged) -> None:
         self.current_track = event.track
+
+    async def on_view_selected(self, event: ViewSelected) -> None:
+        self.selected_view = self.query_one(event.view)
+
+        if event.username:
+            self.selected_user = (await self.user_repository.get(username=event.username))[0]
+        else:
+            self.selected_user = None
+
+    def watch_selected_view(self, selected_view: Widget | None) -> None:
+        view_container: Container = self.query_one(
+            selector="#view-container",
+            expect_type=Container,
+        )
+
+        for child in view_container.children:
+            child.display = False
+
+        if selected_view:
+            selected_view.display = True

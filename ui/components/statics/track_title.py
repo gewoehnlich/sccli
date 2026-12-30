@@ -1,6 +1,8 @@
 from textual.reactive import Reactive, reactive
 from textual.widgets import Static
 
+from ui.events.view_selected import ViewSelected
+
 
 class TrackTitle(Static):
     DEFAULT_CSS = """
@@ -14,3 +16,10 @@ class TrackTitle(Static):
 
     def watch_title(self) -> None:
         self.update(self.title)
+
+    def on_click(self) -> None:
+        self.post_message(
+            message=ViewSelected(
+                view="TrackView",
+            )
+        )

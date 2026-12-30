@@ -30,7 +30,7 @@ def upgrade() -> None:
         sa.Column("permalink", sa.String, nullable=False),
         sa.Column("permalink_url", sa.String, nullable=False),
         sa.Column("playlist_count", sa.Integer, nullable=False),
-        sa.Column("track_count", sa.Integer, nullable=True),
+        sa.Column("track_count", sa.Integer, nullable=False),
         sa.Column("uri", sa.String, nullable=False),
         sa.Column("urn", sa.String, nullable=False),
         sa.Column("username", sa.String, nullable=False),

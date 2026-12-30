@@ -20,7 +20,7 @@ class User(Model):
     permalink: Mapped[str] = mapped_column(String, nullable=False)
     permalink_url: Mapped[str] = mapped_column(String, nullable=False)
     playlist_count: Mapped[int] = mapped_column(Integer, nullable=False)
-    track_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    track_count: Mapped[int] = mapped_column(Integer, nullable=False)
     uri: Mapped[str] = mapped_column(String, nullable=False)
     urn: Mapped[str] = mapped_column(String, nullable=False)
     username: Mapped[str] = mapped_column(String, nullable=False)
