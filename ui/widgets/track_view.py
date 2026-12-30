@@ -5,7 +5,7 @@ from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
-from core.di_container import DiContainer
+from core.di import Di
 from core.logger import Logger
 from core.player import Player
 from di.actions_container import ActionsContainer
@@ -42,9 +42,9 @@ class TrackView(Widget, CalculatesTerminalCellDimensions):
     @inject
     def __init__(
         self,
-        player: Player = Provide[DiContainer.player],
-        actions: ActionsContainer = Provide[DiContainer.actions],
-        logger: Logger = Provide[DiContainer.logger],
+        player: Player = Provide[Di.player],
+        actions: ActionsContainer = Provide[Di.actions],
+        logger: Logger = Provide[Di.logger],
     ) -> None:
         self.player: Player = player
         self.actions: ActionsContainer = actions

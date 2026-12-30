@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from core.database import AlembicConfig
-from core.di_container import DiContainer
+from core.di import Di
 from databases.sqlite_database import SqliteDatabase
 
 ENV_PY = """
@@ -71,9 +71,9 @@ def alembic_config(tmp_path: Path) -> AlembicConfig:
 
 @pytest.fixture
 def db_path(tmp_path: Path) -> Path:
-    di_container: DiContainer = DiContainer()
+    di: Di = Di()
     tests_database_name: str = (
-        di_container.config.provided.tests.database.name or "tests.db"
+        di.config.provided.tests.database.name or "tests.db"
     )
     return tmp_path / tests_database_name
 

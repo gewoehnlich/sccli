@@ -5,7 +5,7 @@ from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual.widgets import Static
 
-from core.di_container import DiContainer
+from core.di import Di
 from core.player import Player
 from models.setting import Setting
 from repositories.setting_repository import SettingRepository
@@ -55,9 +55,9 @@ class VolumeSlider(Widget):
     @inject
     def __init__(
         self,
-        player: Player = Provide[DiContainer.player],
+        player: Player = Provide[Di.player],
         setting_repository: SettingRepository = Provide[
-            DiContainer.repositories().setting
+            Di.repositories().setting
         ],
     ) -> None:
         self.player: Player = player

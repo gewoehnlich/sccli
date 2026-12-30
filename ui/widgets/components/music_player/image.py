@@ -10,7 +10,7 @@ from textual.widget import Widget
 from textual_image.widget import Image as BaseImage
 
 from actions.fetch_image_action import FetchImageAction
-from core.di_container import DiContainer
+from core.di import Di
 
 
 class Image(Widget):
@@ -29,7 +29,7 @@ class Image(Widget):
     def __init__(
         self,
         fetch_image_action: FetchImageAction = Provide[
-            DiContainer.actions().fetch_image
+            Di.actions().fetch_image
         ],
         **kwargs: Any,
     ) -> None:

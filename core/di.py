@@ -18,7 +18,7 @@ from players.mpv_player import MpvPlayer
 from servers.http_server import HttpServer
 
 
-class DiContainer(containers.DeclarativeContainer):
+class Di(containers.DeclarativeContainer):
     config: providers.Singleton[Config] = providers.Singleton(
         ConfigLoader.load,
         path=Path("config.yml"),

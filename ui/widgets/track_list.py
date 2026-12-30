@@ -7,7 +7,7 @@ from textual.reactive import Reactive, reactive
 from textual.widgets import DataTable
 from textual.widgets.data_table import Column, RowKey
 
-from core.di_container import DiContainer
+from core.di import Di
 from core.logger import Logger
 from models.track import Track
 from repositories.user_repository import UserRepository
@@ -42,10 +42,8 @@ class TrackList(DataTable[None]):
     @inject
     def __init__(
         self,
-        logger: Logger = Provide[DiContainer.logger],
-        user_repository: UserRepository = Provide[
-            DiContainer.repositories().user
-        ],
+        logger: Logger = Provide[Di.logger],
+        user_repository: UserRepository = Provide[Di.repositories().user],
     ) -> None:
         super().__init__()
 

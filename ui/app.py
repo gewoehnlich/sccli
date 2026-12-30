@@ -5,7 +5,7 @@ from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual.widgets import Footer, Header
 
-from core.di_container import DiContainer
+from core.di import Di
 from core.logger import Logger
 from models.track import Track
 from models.user import User
@@ -35,13 +35,9 @@ class App(BaseApp[None]):
     @inject
     def __init__(
         self,
-        logger: Logger = Provide[DiContainer.logger],
-        track_repository: TrackRepository = Provide[
-            DiContainer.repositories().track
-        ],
-        user_repository: UserRepository = Provide[
-            DiContainer.repositories().user
-        ],
+        logger: Logger = Provide[Di.logger],
+        track_repository: TrackRepository = Provide[Di.repositories().track],
+        user_repository: UserRepository = Provide[Di.repositories().user],
     ) -> None:
         super().__init__()
 

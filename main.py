@@ -1,17 +1,17 @@
 import asyncio
 import sys
 
-from core.di_container import DiContainer
+from core.di import Di
 from exceptions.config import ConfigError
 from ui.app import App
 
 
 async def main() -> int:
     try:
-        di_container: DiContainer = DiContainer()
-        di_container.wire(packages=["ui"])
+        di: Di = Di()
+        di.wire(packages=["ui"])
 
-        await asyncio.to_thread(di_container.database().run_migrations)
+        await asyncio.to_thread(di.database().run_migrations)
 
         await App().run_async()
     except ConfigError as e:
