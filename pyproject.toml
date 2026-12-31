@@ -97,5 +97,12 @@ disable = ["c-extension-no-member"]
 dev = [
     "pytest (>=9.2.0,<10.0.0)",
     "pytest-asyncio (>=1.5.0,<2.0.0)",
-    "textual-dev (>=1.8.0,<2.0.0)"
+    "textual-dev (>=1.8.0,<2.0.0)",
+    "poethepoet (>=0.49.0,<0.50.0)"
+]
+
+[tool.poe.tasks]
+ruff = [
+    { cmd = "ruff check --fix --unsafe-fixes", ignore_fail = true},
+    { cmd = "ruff format" },
 ]

@@ -20,15 +20,11 @@ class ActionsContainer(containers.DeclarativeContainer):
     )
 
     sync_my_liked_tracks: providers.Singleton[SyncMyLikedTracksAction] = (
-        providers.Singleton(
-            SyncMyLikedTracksAction,
-        )
+        providers.Singleton(SyncMyLikedTracksAction)
     )
 
     remove_liked_track: providers.Singleton[RemoveLikedTrackAction] = (
-        providers.Singleton(
-            RemoveLikedTrackAction,
-        )
+        providers.Singleton(RemoveLikedTrackAction)
     )
 
     welcome: providers.Singleton[OutputMessageAction] = providers.Singleton(
