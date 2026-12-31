@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from alembic.config import Config as AlembicConfig
 from dependency_injector import containers, providers
@@ -14,16 +15,17 @@ from di.actions_container import ActionsContainer
 from di.repositories_container import RepositoriesContainer
 from players.mpv_player import MpvPlayer
 from servers.http_server import HttpServer
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from core.server import Server
-    from core.player import Player
-    from core.database import Database
     from core.config import Config
+    from core.database import Database
+    from core.player import Player
+    from core.server import Server
 
 
-class Di(containers.DeclarativeContainer):
+class Di(
+    containers.DeclarativeContainer,
+):
     config: providers.Singleton[Config] = providers.Singleton(
         ConfigLoader.load,
         path=Path("config.yml"),
@@ -45,10 +47,7 @@ class Di(containers.DeclarativeContainer):
     )
 
     repositories: providers.Container[RepositoriesContainer] = (
-        providers.Container(
-            RepositoriesContainer,
-            database=database,
-        )
+        providers.Container(RepositoriesContainer)
     )
 
     server: providers.Singleton[Server] = providers.Singleton(
@@ -60,7 +59,6 @@ class Di(containers.DeclarativeContainer):
 
     http_client: providers.Singleton[HttpClient] = providers.Singleton(
         HttpClient,
-        logger=logger,
         proxy_endpoint=config.provided.proxy.endpoint,
     )
 
@@ -69,24 +67,14 @@ class Di(containers.DeclarativeContainer):
         client_id=config.provided.soundcloud.client_id,
         client_secret=config.provided.soundcloud.client_secret,
         redirect_uri=config.provided.server.redirect_uri,
-        server=server,
-        account_repository=repositories().account,
-        http_client=http_client,
     )
 
     player: providers.Singleton[Player] = providers.Singleton(
         MpvPlayer,
-        auth=auth,
         http_proxy=config.provided.proxy.endpoint,
-        logger=logger,
     )
 
     actions: providers.Container[ActionsContainer] = providers.Container(
         ActionsContainer,
-        auth=auth,
-        http_client=http_client,
-        repositories=repositories,
-        logger=logger,
-        player=player,
         messages=config.provided.messages,
     )

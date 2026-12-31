@@ -6,7 +6,6 @@ from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widgets import Footer, Header
 
-from core.di import Di
 from ui.widgets.music_player_control_bar import MusicPlayerControlBar
 from ui.widgets.shell import Shell
 from ui.widgets.track_list import TrackList
@@ -40,9 +39,9 @@ class App(BaseApp[None]):
     @inject
     def __init__(
         self,
-        logger: Logger = Provide[Di.logger],
-        track_repository: TrackRepository = Provide[Di.repositories().track],
-        user_repository: UserRepository = Provide[Di.repositories().user],
+        logger: Logger = Provide["logger"],
+        track_repository: TrackRepository = Provide["repositories.track"],
+        user_repository: UserRepository = Provide["repositories.user"],
     ) -> None:
         super().__init__()
 

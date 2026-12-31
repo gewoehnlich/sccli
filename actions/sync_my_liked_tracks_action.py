@@ -4,31 +4,34 @@ import asyncio
 from collections.abc import Sequence
 from typing import Any, TYPE_CHECKING
 
+from dependency_injector.wiring import Provide, inject
+
 from core.action import Action
+from core.auth import Auth
+from core.http_client import HttpClient
+from core.logger import Logger
 from core.request import Request
 from models.track import Track
 from models.user import User
+from repositories.track_repository import TrackRepository
+from repositories.user_repository import UserRepository
 
 if TYPE_CHECKING:
-    from core.logger import Logger
-    from core.http_client import HttpClient
-    from core.types import ShellOutputMethod
     from core.response import Response
-    from core.auth import Auth
-    from repositories.user_repository import UserRepository
-    from repositories.track_repository import TrackRepository
+    from core.types import ShellOutputMethod
 
 type Batch = tuple[Sequence[User], Sequence[Track]]
 
 
 class SyncMyLikedTracksAction(Action):
+    @inject
     def __init__(
         self,
-        auth: Auth,
-        track_repository: TrackRepository,
-        user_repository: UserRepository,
-        http_client: HttpClient,
-        logger: Logger,
+        auth: Auth = Provide["auth"],
+        track_repository: TrackRepository = Provide["repositories.track"],
+        user_repository: UserRepository = Provide["repositories.user"],
+        http_client: HttpClient = Provide["http_client"],
+        logger: Logger = Provide["logger"],
     ) -> None:
         self.auth: Auth = auth
         self.track_repository: TrackRepository = track_repository

@@ -5,7 +5,6 @@ from textual.containers import Container, Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
-from core.di import Di
 from models.setting import Setting
 from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.buttons.like_track_button import LikeTrackButton
@@ -60,12 +59,12 @@ class MusicPlayerControlBar(
     @inject
     def __init__(
         self,
-        player: Player = Provide[Di.player],
-        actions: ActionsContainer = Provide[Di.actions],
+        player: Player = Provide["player"],
+        actions: ActionsContainer = Provide["actions"],
         settings_repository: SettingRepository = Provide[
-            Di.repositories().setting
+            "repositories.setting"
         ],
-        logger: Logger = Provide[Di.logger],
+        logger: Logger = Provide["logger"],
     ) -> None:
         self.player: Player = player
         self.actions: ActionsContainer = actions

@@ -3,21 +3,23 @@ from __future__ import annotations
 from typing import cast, TYPE_CHECKING
 
 import mpv
+from dependency_injector.wiring import Provide, inject
 
+from core.auth import Auth
+from core.logger import Logger
 from core.player import Player
 
 if TYPE_CHECKING:
-    from core.auth import Auth
-    from core.logger import Logger
     from collections.abc import Callable
 
 
 class MpvPlayer(Player):
+    @inject
     def __init__(
         self,
-        auth: Auth,
-        http_proxy: str | None,
-        logger: Logger,
+        auth: Auth = Provide["auth"],
+        http_proxy: str | None = None,
+        logger: Logger = Provide["logger"],
     ) -> None:
         super().__init__()
 

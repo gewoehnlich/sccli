@@ -7,7 +7,6 @@ from textual.containers import Container, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widgets import Input, RichLog
 
-from core.di import Di
 from typing import TYPE_CHECKING
 from core.logger import Logger
 from di.actions_container import ActionsContainer
@@ -36,8 +35,8 @@ class Shell(Vertical):
     @inject
     def __init__(
         self,
-        logger: Logger = Provide[Di.logger],
-        actions: ActionsContainer = Provide[Di.actions],
+        logger: Logger = Provide["logger"],
+        actions: ActionsContainer = Provide["actions"],
     ) -> None:
         super().__init__(
             id="shell",

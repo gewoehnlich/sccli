@@ -4,13 +4,14 @@ from typing import Any, TYPE_CHECKING
 
 import pytest
 from alembic.config import Config as AlembicConfig
+from dependency_injector import providers
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, InvalidRequestError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from core.di import Di
 from core.repository import Repository
 from databases.sqlite_database import SqliteDatabase
-from di.repositories_container import RepositoriesContainer
 from models.account import Account
 from models.track import Track
 from models.user import User
@@ -439,8 +440,15 @@ async def test_data_survives_reopening_the_database(
 async def test_each_project_repository_is_bound_to_its_model(
     database: SqliteDatabase,
 ) -> None:
-    repositories = RepositoriesContainer(database=database)
+    di = Di()
+    di.database.override(providers.Object(database))
+    di.wire(packages=["repositories"])
 
-    assert repositories.account().model is Account
-    assert repositories.track().model is Track
-    assert repositories.user().model is User
+    try:
+        repositories = di.repositories()
+
+        assert repositories.account().model is Account
+        assert repositories.track().model is Track
+        assert repositories.user().model is User
+    finally:
+        di.unwire()

@@ -1,23 +1,28 @@
 from __future__ import annotations
 
-from core.action import Action
-from core.request import Request
 from typing import TYPE_CHECKING
 
+from dependency_injector.wiring import Provide, inject
+
+from core.action import Action
+from core.auth import Auth
+from core.http_client import HttpClient
+from core.request import Request
+from repositories.track_repository import TrackRepository
+
 if TYPE_CHECKING:
-    from repositories.track_repository import TrackRepository
     from models.track import Track
+
     from core.types import ShellOutputMethod
-    from core.http_client import HttpClient
-    from core.auth import Auth
 
 
 class RemoveLikedTrackAction(Action):
+    @inject
     def __init__(
         self,
-        auth: Auth,
-        http_client: HttpClient,
-        track_repository: TrackRepository,
+        auth: Auth = Provide["auth"],
+        http_client: HttpClient = Provide["http_client"],
+        track_repository: TrackRepository = Provide["repositories.track"],
     ) -> None:
         self._auth: Auth = auth
         self._http_client: HttpClient = http_client

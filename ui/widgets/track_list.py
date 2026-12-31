@@ -6,7 +6,6 @@ from dependency_injector.wiring import Provide, inject
 from textual.reactive import Reactive, reactive
 from textual.widgets import DataTable
 
-from core.di import Di
 from ui.events.track_selected import TrackSelected
 from values.playlist import Playlist
 from repositories.user_repository import UserRepository
@@ -47,8 +46,8 @@ class TrackList(DataTable[None]):
     @inject
     def __init__(
         self,
-        logger: Logger = Provide[Di.logger],
-        user_repository: UserRepository = Provide[Di.repositories().user],
+        logger: Logger = Provide["logger"],
+        user_repository: UserRepository = Provide["repositories.user"],
     ) -> None:
         super().__init__()
 

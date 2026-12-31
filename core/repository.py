@@ -3,19 +3,21 @@ from __future__ import annotations
 from functools import wraps
 from typing import Any, Concatenate, TYPE_CHECKING
 
+from dependency_injector.wiring import Provide, inject
 from sqlalchemy import select
 
+from core.database import Database
 from core.model import Model
 
 if TYPE_CHECKING:
-    from core.database import Database
     from collections.abc import Awaitable, Callable, Sequence
 
 
 class Repository[ModelT: Model]:
     model: type[ModelT]
 
-    def __init__(self, database: Database) -> None:
+    @inject
+    def __init__(self, database: Database = Provide["database"]) -> None:
         self._database: Database = database
 
     @staticmethod

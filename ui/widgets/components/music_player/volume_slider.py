@@ -6,7 +6,6 @@ from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual.widgets import Static
 
-from core.di import Di
 from models.setting import Setting
 from ui.components.progress_bars.volume_progress_bar import VolumeProgressBar
 from ui.components.statics.volume_static import VolumeStatic
@@ -60,10 +59,8 @@ class VolumeSlider(Widget):
     @inject
     def __init__(
         self,
-        player: Player = Provide[Di.player],
-        setting_repository: SettingRepository = Provide[
-            Di.repositories().setting
-        ],
+        player: Player = Provide["player"],
+        setting_repository: SettingRepository = Provide["repositories.setting"],
     ) -> None:
         self.player: Player = player
         self.setting_repository: SettingRepository = setting_repository

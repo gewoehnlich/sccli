@@ -9,7 +9,15 @@ from ui.app import App
 async def main() -> int:
     try:
         di: Di = Di()
-        di.wire(packages=["ui"])
+        di.wire(
+            packages=[
+                "ui",
+                "actions",
+                "repositories",
+                "core",
+                "players",
+            ],
+        )
 
         await asyncio.to_thread(di.database().run_migrations)
 

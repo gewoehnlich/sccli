@@ -5,7 +5,6 @@ from textual.containers import Horizontal, Vertical
 from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 
-from core.di import Di
 from ui.components.buttons.follow_user_button import FollowUserButton
 from ui.components.helpers.calculates_terminal_cell_dimensions import (
     CalculatesTerminalCellDimensions,
@@ -34,9 +33,9 @@ class UserView(Widget, CalculatesTerminalCellDimensions):
     @inject
     def __init__(
         self,
-        player: Player = Provide[Di.player],
-        actions: ActionsContainer = Provide[Di.actions],
-        logger: Logger = Provide[Di.logger],
+        player: Player = Provide["player"],
+        actions: ActionsContainer = Provide["actions"],
+        logger: Logger = Provide["logger"],
     ) -> None:
         self.player: Player = player
         self.actions: ActionsContainer = actions

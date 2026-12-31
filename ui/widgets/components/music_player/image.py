@@ -9,7 +9,6 @@ from textual.reactive import Reactive, reactive
 from textual.widget import Widget
 from textual_image.widget import Image as BaseImage
 
-from core.di import Di
 from actions.fetch_image_action import FetchImageAction
 
 if TYPE_CHECKING:
@@ -32,9 +31,7 @@ class Image(Widget):
     @inject
     def __init__(
         self,
-        fetch_image_action: FetchImageAction = Provide[
-            Di.actions().fetch_image
-        ],
+        fetch_image_action: FetchImageAction = Provide["actions.fetch_image"],
         **kwargs: Any,
     ) -> None:
         self.fetch_image_action: FetchImageAction = fetch_image_action

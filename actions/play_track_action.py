@@ -2,27 +2,30 @@ from __future__ import annotations
 
 from typing import Any, cast, TYPE_CHECKING
 
+from dependency_injector.wiring import Provide, inject
+
 from core.action import Action
+from core.auth import Auth
+from core.http_client import HttpClient
+from core.logger import Logger
+from core.player import Player
 from core.request import Request
 from exceptions.soundcloud_errors import SoundcloudError
+from repositories.track_repository import TrackRepository
 
 if TYPE_CHECKING:
-    from core.player import Player
-    from core.http_client import HttpClient
-    from core.logger import Logger
-    from repositories.track_repository import TrackRepository
     from models.track import Track
-    from core.auth import Auth
 
 
 class PlayTrackAction(Action):
+    @inject
     def __init__(
         self,
-        auth: Auth,
-        http_client: HttpClient,
-        player: Player,
-        track_repository: TrackRepository,
-        logger: Logger,
+        auth: Auth = Provide["auth"],
+        http_client: HttpClient = Provide["http_client"],
+        player: Player = Provide["player"],
+        track_repository: TrackRepository = Provide["repositories.track"],
+        logger: Logger = Provide["logger"],
     ) -> None:
         self._auth: Auth = auth
         self._http_client: HttpClient = http_client

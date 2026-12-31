@@ -1,22 +1,24 @@
 from __future__ import annotations
 
 import aiohttp
+from dependency_injector.wiring import Provide, inject
 
+from core.logger import Logger
 from core.response import Response
 from exceptions.soundcloud_errors import *
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from core.request import Request
-    from core.logger import Logger
 
 
 class HttpClient:
     TIMEOUT = aiohttp.ClientTimeout(total=10)
 
+    @inject
     def __init__(
         self,
-        logger: Logger,
+        logger: Logger = Provide["logger"],
         proxy_endpoint: str | None = None,
     ) -> None:
         self._proxy: str | None = proxy_endpoint

@@ -6,31 +6,32 @@ import os
 import secrets
 import time
 import webbrowser
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
+from dependency_injector.wiring import Provide, inject
+
+from core.http_client import HttpClient
 from core.request import Request
+from core.server import Server
 from exceptions.auth import (
     AuthorizationDeniedError,
     StateMismatchError,
 )
 from exceptions.soundcloud_errors import InvalidGrantError
 from models.account import Account
-
-if TYPE_CHECKING:
-    from core.server import Server
-    from repositories.account_repository import AccountRepository
-    from core.http_client import HttpClient
+from repositories.account_repository import AccountRepository
 
 
 class Auth:
+    @inject
     def __init__(
         self,
         client_id: str,
         client_secret: str,
         redirect_uri: str,
-        server: Server,
-        account_repository: AccountRepository,
-        http_client: HttpClient,
+        server: Server = Provide["server"],
+        account_repository: AccountRepository = Provide["repositories.account"],
+        http_client: HttpClient = Provide["http_client"],
     ) -> None:
         self._client_id: str = client_id
         self._client_secret: str = client_secret
