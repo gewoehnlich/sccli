@@ -13,6 +13,7 @@ from core.logger import Logger
 from databases.sqlite_database import SqliteDatabase
 from di.actions_container import ActionsContainer
 from di.repositories_container import RepositoriesContainer
+from di.soundcloud_container import SoundcloudContainer
 from players.mpv_player import MpvPlayer
 from servers.http_server import HttpServer
 
@@ -72,6 +73,10 @@ class Di(
     player: providers.Singleton[Player] = providers.Singleton(
         MpvPlayer,
         http_proxy=config.provided.proxy.endpoint,
+    )
+
+    soundcloud: providers.Container[SoundcloudContainer] = providers.Container(
+        SoundcloudContainer,
     )
 
     actions: providers.Container[ActionsContainer] = providers.Container(

@@ -14,6 +14,7 @@ async def main() -> int:
                 "ui",
                 "actions",
                 "repositories",
+                "soundcloud",
                 "core",
                 "players",
             ],
